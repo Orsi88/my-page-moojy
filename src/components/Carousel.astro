@@ -7,6 +7,9 @@
 // `clone` = cópia que preenche as pontas (fica fora do teclado e dos leitores de tela).
 // Clique no card lateral: traz para o centro. Clique no card do centro: abre a prévia
 // (se `previewOf` devolver um id de <dialog>) ou segue o link do card.
+import { langOf } from '../i18n';
+import { ui } from '../i18n/ui';
+
 interface Props {
   items: any[];
   label: string;
@@ -16,6 +19,7 @@ interface Props {
   previewOf?: (item: any) => string | undefined;
 }
 const { items, label, size = 'lg', keyOf, nameOf, previewOf } = Astro.props;
+const tc = ui(langOf(Astro.currentLocale)).carousel;
 
 // a lista aparece 3 vezes; só a do meio é "de verdade"
 const copies = items.length > 1 ? [0, 1, 2] : [1];
@@ -37,14 +41,14 @@ for (const copy of copies) {
 <div
   class:list={['carousel', size]}
   data-carousel
-  aria-roledescription="carousel"
+  aria-roledescription={tc.carousel}
   aria-label={label}
 >
   <ul class="carousel-track">
     {slides.map((s) => (
       <li
         class="carousel-slide"
-        aria-roledescription={s.clone ? undefined : 'slide'}
+        aria-roledescription={s.clone ? undefined : tc.slide}
         aria-label={s.clone ? undefined : s.name}
         aria-hidden={s.clone ? 'true' : undefined}
         data-clone={s.clone ? '' : undefined}
@@ -55,12 +59,12 @@ for (const copy of copies) {
   </ul>
   {items.length > 1 && (
     <>
-      <button class="carousel-arrow prev" type="button" data-prev aria-label={`Previous: ${label}`}>
+      <button class="carousel-arrow prev" type="button" data-prev aria-label={`${tc.prev}: ${label}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M19 12H5M11 6l-6 6 6 6" />
         </svg>
       </button>
-      <button class="carousel-arrow next" type="button" data-next aria-label={`Next: ${label}`}>
+      <button class="carousel-arrow next" type="button" data-next aria-label={`${tc.next}: ${label}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6" />
         </svg>

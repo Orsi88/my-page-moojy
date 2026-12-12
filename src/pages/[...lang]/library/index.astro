@@ -1,18 +1,21 @@
 ---
-import { actionOf } from '../../utils/library';
-import { withBase } from '../../utils/url';
-import { getCollection } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import { actionOf, libraryItems } from '../../../utils/library';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { HTML_LANG, langOf, langParams } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
 
-const items = (await getCollection('biblioteca', ({ data }) => !data.draft)).sort((a, b) =>
-  a.data.title.localeCompare(b.data.title, 'en'),
-);
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+// a versão de cada material no idioma (ou o original), em ordem alfabética
+const items = await libraryItems(lang);
 
 // agrupa por categoria, em ordem alfabética
-const groups = [...new Set(items.map((i) => i.data.category))]
-  .sort((a, b) => a.localeCompare(b, 'en'))
-  .map((category) => ({ category, items: items.filter((i) => i.data.category === category) }));
+const groups = [...new Set(items.map((v) => v.entry.data.category))]
+  .sort((a, b) => a.localeCompare(b, lang))
+  .map((category) => ({ category, items: items.filter((v) => v.entry.data.category === category) }));
 
 const slug = (s: string) =>
   s
@@ -22,13 +25,9 @@ const slug = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-');
 ---
 
-<BaseLayout title="Library" description="Templates, checklists and resources by Moojy.">
+<BaseLayout title={t.library.title} description={t.library.description}>
   <div class="container">
-    <PageHeader
-      eyebrow="Library"
-      title="Useful things, organized."
-      intro="Templates, checklists and resources to make it look like everything was always under control."
-    />
+    <PageHeader eyebrow={t.library.title} title={t.library.heading} intro={t.library.intro} />
 
     {groups.length ? (
       <div class="groups">
@@ -39,16 +38,16 @@ const slug = (s: string) =>
               <span class="count">{g.items.length}</span>
             </h2>
             <ul>
-              {g.items.map((i) => {
-                const action = actionOf(i.data);
+              {g.items.map(({ entry: i, lang: written }) => {
+                const action = actionOf(i.data, lang);
                 const inner = (
                   <>
-                    <span class="body">
+                    <span class="body" lang={written === lang ? undefined : HTML_LANG[written]}>
                       <span class="title">{i.data.title}</span>
                       <span class="description">{i.data.description}</span>
                     </span>
                     <span class:list={['action', { soon: !action }]}>
-                      {action ? action.label : 'Coming soon'}
+                      {action ? action.label : t.projects.comingSoon}
                       {action && (
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           {action.download ? (
@@ -85,8 +84,8 @@ const slug = (s: string) =>
       </div>
     ) : (
       <div class="empty">
-        <p class="empty-title">The shelves are still empty.</p>
-        <p>The materials are being organized. Which, to be fair, is very on brand for a library.</p>
+        <p class="empty-title">{t.library.emptyTitle}</p>
+        <p>{t.library.emptyText}</p>
       </div>
     )}
   </div>

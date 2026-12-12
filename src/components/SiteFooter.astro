@@ -1,6 +1,9 @@
 ---
 // Rodapé (RF-011): marca e links públicos. A navegação fica só no cabeçalho.
 import { publicLinks, site } from '../data/site';
+import { langOf } from '../i18n';
+import { ui } from '../i18n/ui';
+const t = ui(langOf(Astro.currentLocale));
 const links = publicLinks.filter((l) => l.href);
 ---
 
@@ -8,7 +11,7 @@ const links = publicLinks.filter((l) => l.href);
   <div class="container inner">
     <span class="brand">{site.name}</span>
     {links.length > 0 && (
-      <ul aria-label="Links">
+      <ul aria-label={t.footerLinks}>
         {links.map((l) => (
           <li>
             <a href={l.href} target="_blank" rel="noopener noreferrer">

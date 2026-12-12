@@ -2,9 +2,14 @@
 # MODELO: copie este arquivo, renomeie (sem o "_" no começo) e escreva.
 # O nome do arquivo vira o endereço: meu-primeiro-texto.md → /articles/meu-primeiro-texto
 # Use letras minúsculas, sem acento e com hífen no lugar de espaço.
+# IDIOMAS: o site tem inglês, português e espanhol. Escreva no idioma que quiser e diga qual é
+# no campo lang (en, pt-br ou es). Para traduzir, crie outro arquivo com o mesmo nome e o idioma
+# antes do .md: meu-texto.pt-br.md, meu-texto.es.md. Quem lê num idioma sem tradução vê o
+# original com um aviso.
 title: Título do artigo
 description: Uma ou duas frases que aparecem na lista e embaixo do título.
 date: 2026-11-21
+lang: pt-br # idioma deste arquivo: en, pt-br ou es
 draft: true # true = rascunho (não aparece) · false = publicado
 ---
 

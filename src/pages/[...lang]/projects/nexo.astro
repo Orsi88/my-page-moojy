@@ -2,77 +2,35 @@
 // Página do Nexo, com a cara dele: noite cósmica, mascote flutuando e pipelines em órbita.
 // Imagens: public/projects/nexo/ (vindas do repositório do Nexo). Textos baseados no README.
 // Nunca linkar a instância privada (RNF-004 / CA-08): só o repositório e a instalação.
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionNav from '../../components/SectionNav.astro';
-import ProjectPeople from '../../components/ProjectPeople.astro';
-import { allProjects, people } from '../../data/site';
-import { repoInfo } from '../../utils/github';
-import { withBase } from '../../utils/url';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import ProjectPeople from '../../../components/ProjectPeople.astro';
+import { allProjects, people } from '../../../data/site';
+import { langOf, langParams, link, tx } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
+import { nexoText } from '../../../i18n/pages/nexo';
+import { repoInfo } from '../../../utils/github';
+import { withBase } from '../../../utils/url';
 
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
+const n = nexoText(lang);
 const project = allProjects.find((p) => p.id === 'nexo')!;
 const info = await repoInfo(project.repo!, people);
-
-const flow = [
-  {
-    step: 'Discover',
-    text: 'Find the pipelines that already exist in your CI and link them to projects.',
-  },
-  {
-    step: 'Configure',
-    text: 'Edit the pipeline file with a diff, save as a commit or a PR, or start from a template.',
-  },
-  {
-    step: 'Run',
-    text: 'Queue runs with a preview first. Exclusive resources and concurrency are handled for you.',
-  },
-  {
-    step: 'Monitor',
-    text: 'Follow runs in real time, cancel, re-run, and see which version was under test.',
-  },
-  {
-    step: 'Share',
-    text: 'Send results through public or members-only links, with expiry, revoking and masking.',
-  },
-];
 
 const hasPeople = Boolean(info && info.people.length > 0);
 const sections = [
   { id: 'top', label: 'Nexo' },
-  { id: 'flow', label: 'The whole orbit' },
-  { id: 'features', label: 'What’s inside' },
-  { id: 'install', label: 'Run your own' },
-  ...(hasPeople ? [{ id: 'people', label: 'Made by' }] : []),
-];
-
-const features = [
-  {
-    title: 'Test reports',
-    text: 'JUnit and Playwright reports, the original artifacts kept, and an explicit note when a run has no report at all.',
-  },
-  {
-    title: 'Performance',
-    text: 'k6 summaries, thresholds that fail the run, and a performance panel for each pipeline.',
-  },
-  {
-    title: 'Teams & roles',
-    text: 'Local login, organizations, workspaces, invites, roles and audit, with data isolated per organization.',
-  },
-  {
-    title: 'Your own AI + MCP',
-    text: 'Bring Claude or any OpenAI-compatible API. MCP servers over HTTP, tools enabled one by one, and AI suggestions applied by a person.',
-  },
-  {
-    title: 'Email & retention',
-    text: 'Notifications through your own SMTP, and retention you configure instead of guessing.',
-  },
-  {
-    title: 'Pluggable providers',
-    text: 'Azure DevOps Pipelines and GitHub Actions today. A new provider is a connector package, not a rewrite.',
-  },
+  { id: 'flow', label: n.sections.flow },
+  { id: 'features', label: n.sections.features },
+  { id: 'install', label: n.sections.install },
+  ...(hasPeople ? [{ id: 'people', label: n.sections.people }] : []),
 ];
 ---
 
-<BaseLayout title="Nexo" description={project.description ?? undefined}>
+<BaseLayout title="Nexo" description={project.description ? tx(project.description, lang) : undefined}>
   <div class="nexo">
     <!-- abertura: céu noturno -->
     <section class="hero" id="top">
@@ -83,36 +41,33 @@ const features = [
       ></div>
       <div class="container hero-grid">
         <div class="hero-text">
-          <a class="back" href={withBase('/#projects')}>
+          <a class="back" href={link(lang, '/#projects')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6"></path>
             </svg>
-            Projects
+            {t.back}
           </a>
-          <p class="eyebrow">Self-hosted · open source</p>
+          <p class="eyebrow">{n.eyebrow}</p>
           <h1>
-            Every pipeline, <em>one calm place.</em>
+            {n.heading} <em>{n.headingAccent}</em>
           </h1>
-          <p class="lead">
-            Discover, run, monitor and share your test pipelines from Azure DevOps and GitHub
-            Actions, all in one panel.
-          </p>
+          <p class="lead">{n.lead}</p>
           <div class="actions">
             <a class="cta" href="#install">
-              Run your own
+              {t.runYourOwn}
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6"></path>
               </svg>
             </a>
             <a class="secondary" href={project.repo!} target="_blank" rel="noopener noreferrer">
-              View on GitHub
+              {t.viewOnGitHub}
             </a>
           </div>
         </div>
         <img
           class="pixel mascot"
           src={withBase('/projects/nexo/mascot.png')}
-          alt="Nexo’s mascot, a round pixel-art creature with a blue swirl"
+          alt={n.mascotAlt}
           width="512"
           height="512"
         />
@@ -121,12 +76,12 @@ const features = [
 
     <!-- ciclo -->
     <section class="container block screen" id="flow" aria-labelledby="flow-title">
-      <p class="eyebrow">The whole orbit</p>
+      <p class="eyebrow">{n.sections.flow}</p>
       <h2 id="flow-title">
-        From “where is that pipeline?” <em>to “here’s the report.”</em>
+        {n.flowHeading} <em>{n.flowAccent}</em>
       </h2>
       <ol class="flow">
-        {flow.map((f) => (
+        {n.flow.map((f) => (
           <li>
             <span class="dot" aria-hidden="true" />
             <h3>{f.step}</h3>
@@ -138,42 +93,37 @@ const features = [
 
     <!-- recursos -->
     <section class="container block screen" id="features" aria-labelledby="features-title">
-      <p class="eyebrow">What’s inside</p>
+      <p class="eyebrow">{n.sections.features}</p>
       <h2 id="features-title">
-        Quietly <em>thorough.</em>
+        {n.featuresHeading} <em>{n.featuresAccent}</em>
       </h2>
       <ul class="features">
-        {features.map((f) => (
+        {n.features.map((f) => (
           <li>
             <h3>{f.title}</h3>
             <p>{f.text}</p>
           </li>
         ))}
       </ul>
-      <p class="note">
-        Early days: the screens are still provisional while the interface design is being written.
-      </p>
+      <p class="note">{n.earlyDays}</p>
     </section>
 
     <!-- instalação -->
     <section class="container block install screen" id="install" aria-labelledby="install-title">
       <div>
-        <p class="eyebrow">Run your own</p>
+        <p class="eyebrow">{n.sections.install}</p>
         <h2 id="install-title">
-          No SaaS. <em>Your instance, your data.</em>
+          {n.installHeading} <em>{n.installAccent}</em>
         </h2>
-        <p class="note">
-          There is no hosted version. You clone the repository and run your own instance with Docker
-          Compose.
-        </p>
+        <p class="note">{n.installNote}</p>
       </div>
       <div>
         <pre set:text={project.selfHost!.commands} />
         <p class="note small">
-          Panel on <code>localhost:8080</code>, reports on a separate origin at{' '}
+          {n.panelOn} <code>localhost:8080</code>{n.reportsOn}{' '}
           <code>localhost:8081</code>.{' '}
           <a href={project.selfHost!.docs} target="_blank" rel="noopener noreferrer">
-            Full installation guide
+            {n.installGuide}
           </a>
         </p>
       </div>
@@ -182,8 +132,8 @@ const features = [
     <!-- quem fez -->
     {info && info.people.length > 0 && (
       <section class="container block screen" id="people" aria-labelledby="people-title">
-        <p class="eyebrow">Made by</p>
-        <h2 id="people-title">Built under the stars</h2>
+        <p class="eyebrow">{n.sections.people}</p>
+        <h2 id="people-title">{n.peopleHeading}</h2>
         <ProjectPeople people={info.people} />
       </section>
     )}

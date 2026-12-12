@@ -1,0 +1,148 @@
+// Textos da página do Libélula (src/pages/[...lang]/projects/libelula.astro), baseados no README
+// da branch feat/sistema-mvp e em docs/data-model.md. Traduções: PROPOSTA, pendentes de revisão.
+import type { Lang } from '../index';
+
+const en = {
+  eyebrow: 'University project · undergraduate research',
+  heading: 'A machine looks for cracks.',
+  headingAccent: 'A person decides.',
+  lead: 'A university research project (Iniciação Científica 2026.2). Libélula monitors structures from inspection images. A model flags possible anomalies, such as cracks in concrete, and sends them to human review. It never issues a structural diagnosis on its own.',
+  mascotAlt: 'Libélula’s mascot, a dragonfly wearing a hard hat with a camera',
+  howItWorks: 'See how it works',
+  sections: {
+    flow: 'How it works',
+    screens: 'The app',
+    inside: 'What’s inside',
+    dataset: 'Dataset',
+    people: 'Made by',
+  },
+  flowHeading: 'From the photo',
+  flowAccent: 'to a recorded decision.',
+  flow: [
+    { step: 'Capture', text: 'Photos are sent from the PWA, or a phone works as a helmet camera and shoots on the project’s schedule.' },
+    { step: 'Analysis', text: 'The image is stored and a worker classifies it with the active model version, asynchronously.' },
+    { step: 'Occurrence', text: 'A possible anomaly becomes an occurrence, with the model’s confidence, waiting for review.' },
+    { step: 'Human review', text: 'Someone confirms or discards it. Decisions are never edited or removed: each correction adds an entry.' },
+  ],
+  screensHeading: 'Built for the person',
+  screensAccent: 'who signs off.',
+  overviewAlt: 'Libélula’s project overview: images received, possible anomalies and occurrences waiting for review',
+  shots: [
+    { src: 'ocorrencias', title: 'Occurrences', alt: 'List of occurrences with the model’s confidence and review status', text: 'Every possible anomaly with the model’s confidence and its review status.' },
+    { src: 'entrar', title: 'Sign in', alt: 'Libélula’s sign-in screen with the mascot', text: 'No public sign-up: accounts are created by an administrator.' },
+  ],
+  insideHeading: 'Small pieces,',
+  insideAccent: 'each with one job.',
+  inside: [
+    { title: 'Crack classifier', text: 'YOLO in classification mode, trained on SDNET2018 in Google Colab. Datasets and weights never go into the repository.' },
+    { title: 'Phone as helmet camera', text: 'Any phone on the same Wi-Fi pairs as a device and sends photos inside the collection window, and only then.' },
+    { title: 'History that stays', text: 'Nothing with history is deleted. Memberships, allocations and decisions are rows with a start and an end.' },
+    { title: 'Organizations and projects', text: 'Teams, roles, devices and collection schedules per project, with an audit trail.' },
+    { title: 'API and worker', text: 'FastAPI, a Redis queue and a YOLO worker, with PostgreSQL 18 and S3-compatible storage (RustFS).' },
+    { title: 'PWA', text: 'React and TypeScript with Vite, installable, following the project’s own prototype.' },
+  ],
+  status: 'Work in progress, Iniciação Científica 2026.2. The API, worker and PWA live on the feat/sistema-mvp branch.',
+  branch: 'See the branch',
+  datasetHeading: 'Trained on',
+  datasetAccent: 'open data.',
+  citation: 'DORAFSHAN, S.; THOMAS, R. J.; MAGUIRE, M. SDNET2018: An annotated image dataset for non-contact concrete crack detection using deep convolutional neural networks. Data in Brief, v. 21, p. 1664–1668, 2018.',
+  peopleHeading: 'Built crack by crack',
+};
+
+type LibelulaText = typeof en;
+
+const ptBR: LibelulaText = {
+  eyebrow: 'Projeto da faculdade · Iniciação Científica',
+  heading: 'A máquina procura trincas.',
+  headingAccent: 'Uma pessoa decide.',
+  lead: 'Um projeto de pesquisa da faculdade (Iniciação Científica 2026.2). O Libélula monitora estruturas a partir de imagens de inspeção. Um modelo aponta possíveis anomalias, como trincas no concreto, e as manda para revisão humana. Ele nunca emite um diagnóstico estrutural sozinho.',
+  mascotAlt: 'O mascote do Libélula, uma libélula de capacete com uma câmera',
+  howItWorks: 'Ver como funciona',
+  sections: {
+    flow: 'Como funciona',
+    screens: 'O app',
+    inside: 'O que tem dentro',
+    dataset: 'Base de imagens',
+    people: 'Feito por',
+  },
+  flowHeading: 'Da foto',
+  flowAccent: 'a uma decisão registrada.',
+  flow: [
+    { step: 'Captura', text: 'As fotos são enviadas pelo PWA, ou um celular vira câmera de capacete e fotografa no horário do projeto.' },
+    { step: 'Análise', text: 'A imagem é guardada e um worker a classifica com a versão ativa do modelo, de forma assíncrona.' },
+    { step: 'Ocorrência', text: 'Uma possível anomalia vira uma ocorrência, com a confiança do modelo, aguardando revisão.' },
+    { step: 'Revisão humana', text: 'Alguém confirma ou descarta. Decisões nunca são editadas nem removidas: cada correção acrescenta uma entrada.' },
+  ],
+  screensHeading: 'Feito para quem',
+  screensAccent: 'assina embaixo.',
+  overviewAlt: 'Visão geral de um projeto no Libélula: imagens recebidas, possíveis anomalias e ocorrências aguardando revisão',
+  shots: [
+    { src: 'ocorrencias', title: 'Ocorrências', alt: 'Lista de ocorrências com a confiança do modelo e o status da revisão', text: 'Cada possível anomalia com a confiança do modelo e o status da revisão.' },
+    { src: 'entrar', title: 'Entrar', alt: 'Tela de entrada do Libélula com o mascote', text: 'Não existe cadastro público: as contas são criadas por um administrador.' },
+  ],
+  insideHeading: 'Peças pequenas,',
+  insideAccent: 'cada uma com um trabalho.',
+  inside: [
+    { title: 'Classificador de trincas', text: 'YOLO em modo classificação, treinado com a SDNET2018 no Google Colab. Bases e pesos nunca vão para o repositório.' },
+    { title: 'Celular como câmera de capacete', text: 'Qualquer celular na mesma rede Wi-Fi é pareado como dispositivo e envia fotos dentro da janela de coleta, e só nela.' },
+    { title: 'Histórico que fica', text: 'Nada que tem histórico é apagado. Vínculos, alocações e decisões são linhas com início e fim.' },
+    { title: 'Organizações e projetos', text: 'Equipes, papéis, dispositivos e janelas de coleta por projeto, com trilha de auditoria.' },
+    { title: 'API e worker', text: 'FastAPI, uma fila no Redis e um worker com YOLO, sobre PostgreSQL 18 e armazenamento compatível com S3 (RustFS).' },
+    { title: 'PWA', text: 'React e TypeScript com Vite, instalável, seguindo o protótipo do próprio projeto.' },
+  ],
+  status: 'Em andamento, Iniciação Científica 2026.2. A API, o worker e o PWA estão na branch feat/sistema-mvp.',
+  branch: 'Ver a branch',
+  datasetHeading: 'Treinado com',
+  datasetAccent: 'dados abertos.',
+  citation: 'DORAFSHAN, S.; THOMAS, R. J.; MAGUIRE, M. SDNET2018: An annotated image dataset for non-contact concrete crack detection using deep convolutional neural networks. Data in Brief, v. 21, p. 1664–1668, 2018.',
+  peopleHeading: 'Feito trinca por trinca',
+};
+
+const es: LibelulaText = {
+  eyebrow: 'Proyecto de la universidad · iniciación científica',
+  heading: 'La máquina busca grietas.',
+  headingAccent: 'Una persona decide.',
+  lead: 'Un proyecto de investigación de la universidad (iniciación científica 2026.2). Libélula monitorea estructuras a partir de imágenes de inspección. Un modelo señala posibles anomalías, como grietas en el hormigón, y las envía a revisión humana. Nunca emite un diagnóstico estructural por su cuenta.',
+  mascotAlt: 'La mascota de Libélula, una libélula con casco y una cámara',
+  howItWorks: 'Ver cómo funciona',
+  sections: {
+    flow: 'Cómo funciona',
+    screens: 'La app',
+    inside: 'Qué hay dentro',
+    dataset: 'Conjunto de datos',
+    people: 'Hecho por',
+  },
+  flowHeading: 'De la foto',
+  flowAccent: 'a una decisión registrada.',
+  flow: [
+    { step: 'Captura', text: 'Las fotos se envían desde la PWA, o un celular funciona como cámara de casco y fotografía según el horario del proyecto.' },
+    { step: 'Análisis', text: 'La imagen se guarda y un worker la clasifica con la versión activa del modelo, de forma asíncrona.' },
+    { step: 'Ocurrencia', text: 'Una posible anomalía se convierte en una ocurrencia, con la confianza del modelo, a la espera de revisión.' },
+    { step: 'Revisión humana', text: 'Alguien la confirma o la descarta. Las decisiones nunca se editan ni se eliminan: cada corrección añade una entrada.' },
+  ],
+  screensHeading: 'Hecho para quien',
+  screensAccent: 'firma al final.',
+  overviewAlt: 'Vista general de un proyecto en Libélula: imágenes recibidas, posibles anomalías y ocurrencias a la espera de revisión',
+  shots: [
+    { src: 'ocorrencias', title: 'Ocurrencias', alt: 'Lista de ocurrencias con la confianza del modelo y el estado de la revisión', text: 'Cada posible anomalía con la confianza del modelo y el estado de su revisión.' },
+    { src: 'entrar', title: 'Entrar', alt: 'Pantalla de inicio de sesión de Libélula con la mascota', text: 'No hay registro público: las cuentas las crea un administrador.' },
+  ],
+  insideHeading: 'Piezas pequeñas,',
+  insideAccent: 'cada una con un trabajo.',
+  inside: [
+    { title: 'Clasificador de grietas', text: 'YOLO en modo clasificación, entrenado con SDNET2018 en Google Colab. Los datos y los pesos nunca se suben al repositorio.' },
+    { title: 'Celular como cámara de casco', text: 'Cualquier celular en la misma red Wi-Fi se empareja como dispositivo y envía fotos dentro de la ventana de recolección, y solo en ella.' },
+    { title: 'Un historial que se queda', text: 'Nada con historial se borra. Vínculos, asignaciones y decisiones son filas con inicio y fin.' },
+    { title: 'Organizaciones y proyectos', text: 'Equipos, roles, dispositivos y ventanas de recolección por proyecto, con registro de auditoría.' },
+    { title: 'API y worker', text: 'FastAPI, una cola en Redis y un worker con YOLO, sobre PostgreSQL 18 y almacenamiento compatible con S3 (RustFS).' },
+    { title: 'PWA', text: 'React y TypeScript con Vite, instalable, siguiendo el prototipo del propio proyecto.' },
+  ],
+  status: 'En curso, iniciación científica 2026.2. La API, el worker y la PWA están en la rama feat/sistema-mvp.',
+  branch: 'Ver la rama',
+  datasetHeading: 'Entrenado con',
+  datasetAccent: 'datos abiertos.',
+  citation: 'DORAFSHAN, S.; THOMAS, R. J.; MAGUIRE, M. SDNET2018: An annotated image dataset for non-contact concrete crack detection using deep convolutional neural networks. Data in Brief, v. 21, p. 1664–1668, 2018.',
+  peopleHeading: 'Hecho grieta a grieta',
+};
+
+export const libelulaText = (lang: Lang): LibelulaText => ({ en, 'pt-br': ptBR, es })[lang];

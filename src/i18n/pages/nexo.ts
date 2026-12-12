@@ -1,0 +1,130 @@
+// Textos da página do Nexo (src/pages/[...lang]/projects/nexo.astro), baseados no README dele.
+// Traduções PT-BR e ES: PROPOSTA, pendentes de revisão. Nomes de ferramentas ficam iguais.
+import type { Lang } from '../index';
+
+const en = {
+  eyebrow: 'Self-hosted · open source',
+  heading: 'Every pipeline,',
+  headingAccent: 'one calm place.',
+  lead: 'Discover, run, monitor and share your test pipelines from Azure DevOps and GitHub Actions, all in one panel.',
+  mascotAlt: 'Nexo’s mascot, a round pixel-art creature with a blue swirl',
+  sections: {
+    flow: 'The whole orbit',
+    features: 'What’s inside',
+    install: 'Run your own',
+    people: 'Made by',
+  },
+  flowHeading: 'From “where is that pipeline?”',
+  flowAccent: 'to “here’s the report.”',
+  flow: [
+    { step: 'Discover', text: 'Find the pipelines that already exist in your CI and link them to projects.' },
+    { step: 'Configure', text: 'Edit the pipeline file with a diff, save as a commit or a PR, or start from a template.' },
+    { step: 'Run', text: 'Queue runs with a preview first. Exclusive resources and concurrency are handled for you.' },
+    { step: 'Monitor', text: 'Follow runs in real time, cancel, re-run, and see which version was under test.' },
+    { step: 'Share', text: 'Send results through public or members-only links, with expiry, revoking and masking.' },
+  ],
+  featuresHeading: 'Quietly',
+  featuresAccent: 'thorough.',
+  features: [
+    { title: 'Test reports', text: 'JUnit and Playwright reports, the original artifacts kept, and an explicit note when a run has no report at all.' },
+    { title: 'Performance', text: 'k6 summaries, thresholds that fail the run, and a performance panel for each pipeline.' },
+    { title: 'Teams & roles', text: 'Local login, organizations, workspaces, invites, roles and audit, with data isolated per organization.' },
+    { title: 'Your own AI + MCP', text: 'Bring Claude or any OpenAI-compatible API. MCP servers over HTTP, tools enabled one by one, and AI suggestions applied by a person.' },
+    { title: 'Email & retention', text: 'Notifications through your own SMTP, and retention you configure instead of guessing.' },
+    { title: 'Pluggable providers', text: 'Azure DevOps Pipelines and GitHub Actions today. A new provider is a connector package, not a rewrite.' },
+  ],
+  earlyDays: 'Early days: the screens are still provisional while the interface design is being written.',
+  installHeading: 'No SaaS.',
+  installAccent: 'Your instance, your data.',
+  installNote: 'There is no hosted version. You clone the repository and run your own instance with Docker Compose.',
+  panelOn: 'Panel on',
+  reportsOn: ', reports on a separate origin at',
+  installGuide: 'Full installation guide',
+  peopleHeading: 'Built under the stars',
+};
+
+type NexoText = typeof en;
+
+const ptBR: NexoText = {
+  eyebrow: 'Auto-hospedado · open source',
+  heading: 'Todos os pipelines,',
+  headingAccent: 'num lugar tranquilo.',
+  lead: 'Descubra, execute, acompanhe e compartilhe seus pipelines de teste do Azure DevOps e do GitHub Actions, tudo num painel só.',
+  mascotAlt: 'O mascote do Nexo, uma criatura redonda em pixel art com um redemoinho azul',
+  sections: {
+    flow: 'A órbita completa',
+    features: 'O que tem dentro',
+    install: 'Rode o seu',
+    people: 'Feito por',
+  },
+  flowHeading: 'De “cadê aquele pipeline?”',
+  flowAccent: 'a “aqui está o relatório.”',
+  flow: [
+    { step: 'Descobrir', text: 'Encontre os pipelines que já existem no seu CI e vincule-os a projetos.' },
+    { step: 'Configurar', text: 'Edite o arquivo do pipeline com diff, salve como commit ou PR, ou comece de um modelo.' },
+    { step: 'Executar', text: 'Enfileire execuções com uma prévia antes. Recursos exclusivos e concorrência ficam por conta dele.' },
+    { step: 'Acompanhar', text: 'Siga as execuções em tempo real, cancele, execute de novo e veja qual versão estava em teste.' },
+    { step: 'Compartilhar', text: 'Envie resultados por links públicos ou só para membros, com validade, revogação e mascaramento.' },
+  ],
+  featuresHeading: 'Discretamente',
+  featuresAccent: 'completo.',
+  features: [
+    { title: 'Relatórios de teste', text: 'Relatórios JUnit e Playwright, os artefatos originais guardados e um aviso explícito quando a execução não tem relatório.' },
+    { title: 'Desempenho', text: 'Resumos do k6, limites que reprovam a execução e um painel de desempenho para cada pipeline.' },
+    { title: 'Equipes e papéis', text: 'Login local, organizações, espaços de trabalho, convites, papéis e auditoria, com os dados isolados por organização.' },
+    { title: 'Sua própria IA + MCP', text: 'Use o Claude ou qualquer API compatível com OpenAI. Servidores MCP por HTTP, ferramentas habilitadas uma a uma e sugestões da IA aplicadas por uma pessoa.' },
+    { title: 'E-mail e retenção', text: 'Notificações pelo seu próprio SMTP e uma retenção que você configura em vez de adivinhar.' },
+    { title: 'Provedores plugáveis', text: 'Azure DevOps Pipelines e GitHub Actions hoje. Um provedor novo é um pacote de conector, não uma reescrita.' },
+  ],
+  earlyDays: 'Ainda no começo: as telas são provisórias enquanto o design da interface é escrito.',
+  installHeading: 'Sem SaaS.',
+  installAccent: 'Sua instância, seus dados.',
+  installNote: 'Não existe versão hospedada. Você clona o repositório e roda a sua própria instância com Docker Compose.',
+  panelOn: 'Painel em',
+  reportsOn: ', relatórios numa origem separada em',
+  installGuide: 'Guia completo de instalação',
+  peopleHeading: 'Feito sob as estrelas',
+};
+
+const es: NexoText = {
+  eyebrow: 'Autoalojado · open source',
+  heading: 'Todos los pipelines,',
+  headingAccent: 'en un lugar tranquilo.',
+  lead: 'Descubre, ejecuta, sigue y comparte tus pipelines de prueba de Azure DevOps y GitHub Actions, todo en un solo panel.',
+  mascotAlt: 'La mascota de Nexo, una criatura redonda en pixel art con un remolino azul',
+  sections: {
+    flow: 'La órbita completa',
+    features: 'Qué hay dentro',
+    install: 'Ejecuta el tuyo',
+    people: 'Hecho por',
+  },
+  flowHeading: 'De “¿dónde está ese pipeline?”',
+  flowAccent: 'a “aquí está el informe.”',
+  flow: [
+    { step: 'Descubrir', text: 'Encuentra los pipelines que ya existen en tu CI y vincúlalos a proyectos.' },
+    { step: 'Configurar', text: 'Edita el archivo del pipeline con un diff, guárdalo como commit o PR, o parte de una plantilla.' },
+    { step: 'Ejecutar', text: 'Pon ejecuciones en cola con una vista previa antes. Los recursos exclusivos y la concurrencia se gestionan solos.' },
+    { step: 'Seguir', text: 'Sigue las ejecuciones en tiempo real, cancela, vuelve a ejecutar y ve qué versión estaba en prueba.' },
+    { step: 'Compartir', text: 'Envía resultados con enlaces públicos o solo para miembros, con caducidad, revocación y enmascaramiento.' },
+  ],
+  featuresHeading: 'Discretamente',
+  featuresAccent: 'completo.',
+  features: [
+    { title: 'Informes de prueba', text: 'Informes JUnit y Playwright, los artefactos originales guardados y un aviso explícito cuando una ejecución no tiene informe.' },
+    { title: 'Rendimiento', text: 'Resúmenes de k6, umbrales que hacen fallar la ejecución y un panel de rendimiento para cada pipeline.' },
+    { title: 'Equipos y roles', text: 'Inicio de sesión local, organizaciones, espacios de trabajo, invitaciones, roles y auditoría, con los datos aislados por organización.' },
+    { title: 'Tu propia IA + MCP', text: 'Usa Claude o cualquier API compatible con OpenAI. Servidores MCP por HTTP, herramientas habilitadas una a una y sugerencias de la IA aplicadas por una persona.' },
+    { title: 'Correo y retención', text: 'Notificaciones por tu propio SMTP y una retención que configuras en lugar de adivinar.' },
+    { title: 'Proveedores conectables', text: 'Azure DevOps Pipelines y GitHub Actions hoy. Un proveedor nuevo es un paquete de conector, no una reescritura.' },
+  ],
+  earlyDays: 'Todavía al principio: las pantallas son provisionales mientras se escribe el diseño de la interfaz.',
+  installHeading: 'Sin SaaS.',
+  installAccent: 'Tu instancia, tus datos.',
+  installNote: 'No hay versión alojada. Clonas el repositorio y ejecutas tu propia instancia con Docker Compose.',
+  panelOn: 'Panel en',
+  reportsOn: ', informes en un origen separado en',
+  installGuide: 'Guía completa de instalación',
+  peopleHeading: 'Hecho bajo las estrellas',
+};
+
+export const nexoText = (lang: Lang): NexoText => ({ en, 'pt-br': ptBR, es })[lang];

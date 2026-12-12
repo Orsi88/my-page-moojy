@@ -6,6 +6,8 @@ import { renderBlock } from '@mooju/moki-render/blocks';
 import katex from 'katex';
 import { defineMdastPlugin, markdownToHtml } from 'satteri';
 import { chartHtml } from './chart-svg';
+import type { Lang } from '../i18n';
+import { ui } from '../i18n/ui';
 
 export const MOKI_BLOCKS = ['mermaid', 'math', 'chart', 'kpi', 'steps', 'excalidraw', 'lab'] as const;
 export type MokiBlock = (typeof MOKI_BLOCKS)[number];
@@ -22,15 +24,27 @@ const figure = (lang: MokiBlock, inner: string) =>
 const inline = (text: string) =>
   markdownToHtml(text.replace(/</g, '&lt;').replace(/>/g, '&gt;')).html.trim().replace(/^<p>|<\/p>$/g, '');
 
-const block = (lang: MokiBlock, source: string) => {
+type Texts = ReturnType<typeof ui>['blocks'];
+
+// O idioma do texto, como em utils/articles.ts: o sufixo do arquivo (texto.pt-br.md), senão o campo
+// lang do frontmatter, senão inglês.
+type Ctx = { fileURL?: URL; data?: { astro?: { frontmatter?: { lang?: unknown } } } };
+const LANG_SUFFIX = /\.(pt-br|es)\.md$/;
+const textsOf = (ctx: Ctx): Texts => {
+  const fm = ctx.data?.astro?.frontmatter?.lang;
+  const lang = ctx.fileURL?.pathname.match(LANG_SUFFIX)?.[1] ?? (fm === 'pt-br' || fm === 'es' ? fm : 'en');
+  return ui(lang as Lang).blocks;
+};
+
+const block = (lang: MokiBlock, source: string, t: Texts) => {
   // Mermaid: o código fica num <pre> (o que se vê sem JavaScript); MokiMermaid.astro desenha.
   if (lang === 'mermaid') return figure(lang, `<pre class="moki-mermaid">${escape(source)}</pre>`);
-  if (lang === 'chart') return chartHtml(source);
+  if (lang === 'chart') return chartHtml(source, t);
   if (lang === 'kpi' || lang === 'steps') {
     // Os cartões do Moki (md-blocks.mjs, pelo pacote); sem nada válido, fica o código, como no Moki.
     return renderBlock(lang, source, inline) ?? `<pre><code>${escape(source)}</code></pre>`;
   }
-  return figure(lang, `<p class="moki-block__pending">This <code>${lang}</code> block can’t be shown here yet.</p>`);
+  return figure(lang, `<p class="moki-block__pending">${t.pending(lang)}</p>`);
 };
 
 // Fórmula com erro: o KaTeX mostra o texto original em vermelho, sem quebrar o build.
@@ -73,7 +87,7 @@ export const mokiBlocks = defineMdastPlugin({
     if (only.type === 'link' && only.url) {
       const src = embedUrl(only.url);
       if (!src) return;
-      const title = escape(textOf(only) || 'Video');
+      const title = escape(textOf(only) || textsOf(ctx).video);
       ctx.replaceNode(node, {
         type: 'html',
         value:
@@ -90,7 +104,7 @@ export const mokiBlocks = defineMdastPlugin({
     }
   },
   code(node, ctx) {
-    if (isMokiBlock(node.lang)) ctx.replaceNode(node, { type: 'html', value: block(node.lang, node.value) });
+    if (isMokiBlock(node.lang)) ctx.replaceNode(node, { type: 'html', value: block(node.lang, node.value, textsOf(ctx)) });
   },
   inlineMath(node, ctx) {
     ctx.replaceNode(node, { type: 'html', value: tex(node.value, false) });

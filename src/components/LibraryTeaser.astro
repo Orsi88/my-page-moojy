@@ -3,16 +3,20 @@
 import Carousel from './Carousel.astro';
 import MiniCard from './MiniCard.astro';
 import { actionOf, libraryItems, type LibraryItem } from '../utils/library';
-import { withBase } from '../utils/url';
+import type { Version } from '../utils/articles';
+import { langOf, link } from '../i18n';
+import { ui } from '../i18n/ui';
 
-const items = await libraryItems();
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const items = await libraryItems(lang);
 ---
 
 <section class="teaser" aria-labelledby="library-title">
   <div class="container head">
-    <h2 id="library-title">Library</h2>
-    <a class="all" href={withBase('/library/')}>
-      See all
+    <h2 id="library-title">{t.library.title}</h2>
+    <a class="all" href={link(lang, '/library/')}>
+      {t.seeAll}
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6"></path>
       </svg>
@@ -21,13 +25,14 @@ const items = await libraryItems();
   {items.length ? (
     <Carousel
       items={items}
-      label="Library"
+      label={t.library.title}
       size="sm"
-      keyOf={(i: LibraryItem) => i.id}
-      nameOf={(i: LibraryItem) => i.data.title}
+      keyOf={(v: Version<LibraryItem>) => v.slug}
+      nameOf={(v: Version<LibraryItem>) => v.entry.data.title}
     >
-      {(i: LibraryItem, clone: boolean) => {
-        const action = actionOf(i.data);
+      {(v: Version<LibraryItem>, clone: boolean) => {
+        const i = v.entry;
+        const action = actionOf(i.data, lang);
         return (
           <MiniCard
             href={action?.href}
@@ -37,7 +42,7 @@ const items = await libraryItems();
             eyebrow={i.data.category}
             title={i.data.title}
             text={i.data.description}
-            action={action?.label ?? 'Coming soon'}
+            action={action?.label ?? t.projects.comingSoon}
             clone={clone}
           />
         );
@@ -46,8 +51,8 @@ const items = await libraryItems();
   ) : (
     <div class="container">
       <p class="empty">
-        <span class="empty-title">The shelves are still empty.</span>
-        The materials are being organized. Which, to be fair, is very on brand for a library.
+        <span class="empty-title">{t.library.emptyTitle}</span>
+        {t.library.emptyText}
       </p>
     </div>
   )}

@@ -1,0 +1,59 @@
+---
+// Seletor de idioma, como no Moki: só a sigla (EN, PT-BR, ES), ao lado do botão de tema.
+// Leva para a mesma página no outro idioma e guarda a escolha (a primeira visita usa o idioma
+// do navegador: BaseLayout.astro).
+import { LABELS, LOCALES, NAMES, langOf, link, unprefixed } from '../i18n';
+import { ui } from '../i18n/ui';
+import { stripBase } from '../utils/url';
+
+const lang = langOf(Astro.currentLocale);
+const path = unprefixed(stripBase(Astro.url.pathname));
+const label = ui(lang).language;
+---
+
+<select class="lang-select" aria-label={label} title={label}>
+  {LOCALES.map((l) => (
+    <option value={l} data-href={link(l, path)} selected={l === lang} lang={l} title={NAMES[l]}>
+      {LABELS[l]}
+    </option>
+  ))}
+</select>
+
+<script>
+  document.querySelectorAll<HTMLSelectElement>('.lang-select').forEach((select) =>
+    select.addEventListener('change', () => {
+      const option = select.selectedOptions[0];
+      try {
+        localStorage.setItem('lang', option.value);
+      } catch {}
+      location.href = (option.dataset.href ?? '/') + location.hash;
+    }),
+  );
+</script>
+
+<style>
+  .lang-select {
+    height: 2rem;
+    padding: 0 1.6rem 0 0.7rem;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: inherit;
+    background: transparent
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      no-repeat right 0.45rem center / 0.85rem;
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 999px;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 200ms ease;
+  }
+  .lang-select:hover {
+    border-color: currentColor;
+  }
+  .lang-select option {
+    color: var(--text);
+    background: var(--surface);
+  }
+</style>

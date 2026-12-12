@@ -5,24 +5,28 @@ import Carousel from './Carousel.astro';
 import ProjectCard from './ProjectCard.astro';
 import ProjectPreview from './ProjectPreview.astro';
 import { projectGroups, type Project } from '../data/site';
+import { langOf, tx } from '../i18n';
+import { ui } from '../i18n/ui';
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
 ---
 
 <section id="projects" class="projects" aria-labelledby="projects-title">
   <div class="container top">
     <p class="eyebrow" id="projects-title">
-      Projects
+      {t.eyebrow}
     </p>
   </div>
 
   {projectGroups.map((group) => (
     <section class="group" aria-labelledby={`group-${group.id}`}>
       <div class="container head">
-        <h2 id={`group-${group.id}`}>{group.title}</h2>
+        <h2 id={`group-${group.id}`}>{tx(group.title, lang)}</h2>
       </div>
       {group.items.length ? (
         <Carousel
           items={group.items}
-          label={`${group.title} projects`}
+          label={t.group(tx(group.title, lang))}
           keyOf={(p: Project) => p.id}
           nameOf={(p: Project) => p.name}
           previewOf={(p: Project) => (p.placeholder ? undefined : `preview-${p.id}`)}
@@ -30,7 +34,7 @@ import { projectGroups, type Project } from '../data/site';
           {(p: Project, clone: boolean) => <ProjectCard project={p} clone={clone} />}
         </Carousel>
       ) : (
-        <p class="container empty">{group.empty}</p>
+        <p class="container empty">{tx(group.empty, lang)}</p>
       )}
     </section>
   ))}

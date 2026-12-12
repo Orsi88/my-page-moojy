@@ -6,9 +6,12 @@ interface Props {
   sections: { id: string; label: string }[];
 }
 const { sections } = Astro.props;
+import { langOf } from '../i18n';
+import { ui } from '../i18n/ui';
+const t = ui(langOf(Astro.currentLocale)).sections;
 ---
 
-<nav class="section-nav" aria-label="Page sections">
+<nav class="section-nav" aria-label={t.nav}>
   <ol>
     {sections.map((s) => (
       <li>
@@ -20,7 +23,14 @@ const { sections } = Astro.props;
     ))}
   </ol>
 </nav>
-<button class="next-section" type="button" aria-label="Next section" title="Next section">
+<button
+  class="next-section"
+  type="button"
+  aria-label={t.next}
+  title={t.next}
+  data-next={t.next}
+  data-top={t.top}
+>
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M6 9l6 6 6-6"></path>
   </svg>
@@ -55,8 +65,9 @@ const { sections } = Astro.props;
     });
     const atEnd = index === sections.length - 1;
     next?.classList.toggle('up', atEnd);
-    next?.setAttribute('aria-label', atEnd ? 'Back to top' : 'Next section');
-    next?.setAttribute('title', atEnd ? 'Back to top' : 'Next section');
+    const label = (atEnd ? next?.dataset.top : next?.dataset.next) ?? '';
+    next?.setAttribute('aria-label', label);
+    next?.setAttribute('title', label);
   };
 
   let ticking = false;

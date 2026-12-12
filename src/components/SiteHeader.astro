@@ -1,36 +1,44 @@
 ---
-import { stripBase, withBase } from '../utils/url';
+import { stripBase } from '../utils/url';
 import ThemeToggle from './ThemeToggle.astro';
+import LangSelect from './LangSelect.astro';
 import { nav, site } from '../data/site';
+import { langOf, link, unprefixed } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   overHero?: boolean;
 }
 const { overHero = false } = Astro.props;
-const path = stripBase(Astro.url.pathname);
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const path = unprefixed(stripBase(Astro.url.pathname));
 const isCurrent = (href: string) =>
   !href.includes('#') && (href === '/' ? path === '/' : path.startsWith(href.replace(/\/$/, '')));
 ---
 
 <header class:list={['site-header', { 'over-hero': overHero }]}>
   <div class="container bar">
-    <a class="brand" href={withBase('/')}>
+    <a class="brand" href={link(lang, '/')}>
       {site.name}
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
-      Menu
+      {t.menu}
     </button>
-    <nav id="site-nav" aria-label="Main">
+    <nav id="site-nav" aria-label={t.mainNav}>
       <ul>
         {nav.map((item) => (
           <li>
-            <a href={withBase(item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-              {item.label}
+            <a href={link(lang, item.href)} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+              {t.nav[item.key]}
             </a>
           </li>
         ))}
       </ul>
-      <ThemeToggle />
+      <div class="prefs">
+        <LangSelect />
+        <ThemeToggle />
+      </div>
     </nav>
   </div>
 </header>
@@ -90,6 +98,11 @@ const isCurrent = (href: string) =>
   }
   nav a[aria-current='page'] {
     border-bottom: 2px solid currentColor;
+  }
+  .prefs {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   }
   .menu-btn {
     display: none;

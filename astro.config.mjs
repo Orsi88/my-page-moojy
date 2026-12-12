@@ -16,5 +16,8 @@ export default defineConfig({
   site: env.SITE_URL ?? 'https://moojy.com.br',
   base: env.BASE_PATH ?? '/',
   devToolbar: { enabled: false },
+  // Idiomas: inglês sem prefixo (/), português e espanhol com o seu (/pt-br/, /es/).
+  // As páginas ficam em src/pages/[...lang]/ e geram uma versão por idioma (src/i18n/).
+  i18n: { locales: ['en', 'pt-br', 'es'], defaultLocale: 'en', routing: { prefixDefaultLocale: false } },
   markdown: { processor: satteri({ mdastPlugins: [mokiBlocks], features: { math: true } }) },
 });

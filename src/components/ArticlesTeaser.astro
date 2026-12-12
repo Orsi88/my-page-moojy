@@ -2,17 +2,20 @@
 // Articles na home: carrossel de cards pequenos com os artigos mais recentes.
 import Carousel from './Carousel.astro';
 import MiniCard from './MiniCard.astro';
-import { formatDate, publishedArticles, readingTime, type Article } from '../utils/articles';
-import { withBase } from '../utils/url';
+import { publishedArticles, readingTime, type Version, type Article } from '../utils/articles';
+import { formatDate, langOf, link } from '../i18n';
+import { ui } from '../i18n/ui';
 
-const articles = (await publishedArticles()).slice(0, 8);
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const articles = (await publishedArticles(lang)).slice(0, 8);
 ---
 
 <section class="teaser" aria-labelledby="articles-title">
   <div class="container head">
-    <h2 id="articles-title">Articles</h2>
-    <a class="all" href={withBase('/articles/')}>
-      See all
+    <h2 id="articles-title">{t.articles.title}</h2>
+    <a class="all" href={link(lang, '/articles/')}>
+      {t.seeAll}
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M5 12h14M13 6l6 6-6 6"></path>
       </svg>
@@ -21,18 +24,18 @@ const articles = (await publishedArticles()).slice(0, 8);
   {articles.length ? (
     <Carousel
       items={articles}
-      label="Articles"
+      label={t.articles.title}
       size="sm"
-      keyOf={(a: Article) => a.id}
-      nameOf={(a: Article) => a.data.title}
+      keyOf={(a: Version<Article>) => a.slug}
+      nameOf={(a: Version<Article>) => a.entry.data.title}
     >
-      {(a: Article, clone: boolean) => (
+      {(a: Version<Article>, clone: boolean) => (
         <MiniCard
-          href={withBase(`/articles/${a.id}/`)}
-          eyebrow={`${formatDate(a.data.date, 'medium')} · ${readingTime(a)} min read`}
-          title={a.data.title}
-          text={a.data.description}
-          action="Read"
+          href={link(lang, `/articles/${a.slug}/`)}
+          eyebrow={`${formatDate(a.entry.data.date, lang, 'medium')} · ${t.minRead(readingTime(a.entry))}`}
+          title={a.entry.data.title}
+          text={a.entry.data.description}
+          action={t.read}
           clone={clone}
         />
       )}
@@ -40,8 +43,8 @@ const articles = (await publishedArticles()).slice(0, 8);
   ) : (
     <div class="container">
       <p class="empty">
-        <span class="empty-title">Nothing published yet.</span>
-        The drafts exist, I promise. They’re just going through a very rigorous review.
+        <span class="empty-title">{t.articles.emptyTitle}</span>
+        {t.articles.emptyText}
       </p>
     </div>
   )}

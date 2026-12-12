@@ -2,60 +2,68 @@
 // Página de cada projeto: /projects/<id>/. Dados em src/data/site.ts.
 // Cada tipo de projeto mostra o que faz sentido: abrir o app, baixar a versão mais
 // recente ou instalar no próprio servidor.
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { allProjects, type Project } from '../../data/site';
-import { formatDate } from '../../utils/articles';
-import { latestRelease } from '../../utils/releases';
-import { withBase } from '../../utils/url';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { allProjects, type Project } from '../../../data/site';
+import { latestRelease } from '../../../utils/releases';
+import { withBase } from '../../../utils/url';
+import { DEFAULT_LANG, LOCALES, formatDate, langOf, link, tx } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
 
 export function getStaticPaths() {
   // projetos "diretos" (como o Toki) não têm página: o card abre o próprio app
-  return allProjects
-    .filter((project) => !project.direct && !project.placeholder && !project.customPage)
-    .map((project) => ({ params: { slug: project.id }, props: { project } }));
+  return LOCALES.flatMap((lang) =>
+    allProjects
+      .filter((project) => !project.direct && !project.placeholder && !project.customPage)
+      .map((project) => ({
+        params: { lang: lang === DEFAULT_LANG ? undefined : lang, slug: project.id },
+        props: { project },
+      })),
+  );
 }
 
 interface Props {
   project: Project;
 }
 const { project } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
+const kind = project.kind && tx(project.kind, lang);
+const description = project.description && tx(project.description, lang);
 const release = project.release ? await latestRelease(project.release) : null;
 const releasesPage = project.release ? `https://github.com/${project.release}/releases` : null;
 ---
 
 <BaseLayout
   title={project.name}
-  description={project.description ?? `${project.name}, a project by Moojy.`}
+  description={description || t.byMoojy(project.name)}
 >
   <article class="container project">
-    <a class="back" href={withBase('/#projects')}>
+    <a class="back" href={link(lang, '/#projects')}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M19 12H5M11 6l-6 6 6 6"></path>
       </svg>
-      Projects
+      {t.back}
     </a>
 
     <header>
-      {project.kind && <p class="eyebrow">{project.kind}</p>}
+      {kind && <p class="eyebrow">{kind}</p>}
       <h1>{project.name}</h1>
-      <p class="lead">
-        {project.description ?? 'Details soon. It’s on the list, somewhere near the top.'}
-      </p>
+      <p class="lead">{description || t.detailsSoonLong}</p>
 
       <div class="actions">
         {project.appUrl ? (
           <a class="cta" href={project.appUrl} target="_blank" rel="noopener noreferrer">
-            Open {project.name}
+            {t.open(project.name)}
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M7 17 17 7M8 7h9v9" />
             </svg>
           </a>
         ) : (
-          project.appUrl === null && <span class="soon">Coming soon</span>
+          project.appUrl === null && <span class="soon">{t.comingSoon}</span>
         )}
         {project.repo && (
           <a class="secondary" href={project.repo} target="_blank" rel="noopener noreferrer">
-            View on GitHub
+            {t.viewOnGitHub}
           </a>
         )}
       </div>
@@ -65,7 +73,7 @@ const releasesPage = project.release ? `https://github.com/${project.release}/re
       <img
         class="shot"
         src={withBase(project.preview)}
-        alt={`${project.name} screenshot`}
+        alt={t.screenshotAlt(project.name)}
         width="1280"
         height="800"
       />
@@ -73,14 +81,14 @@ const releasesPage = project.release ? `https://github.com/${project.release}/re
 
     {project.release && (
       <section class="block" aria-labelledby="download-title">
-        <h2 id="download-title">Download</h2>
+        <h2 id="download-title">{t.download}</h2>
         {release && release.downloads.length ? (
           <>
             <ul class="downloads">
               {release.downloads.map((d) => (
                 <li>
                   <a href={d.url}>
-                    <span class="d-label">{d.label}</span>
+                    <span class="d-label">{t.downloads[d.kind]}</span>
                     <span class="d-file">
                       {d.file} · {d.size}
                     </span>
@@ -92,15 +100,15 @@ const releasesPage = project.release ? `https://github.com/${project.release}/re
               ))}
             </ul>
             <p class="note">
-              Version {release.version}, released {formatDate(release.date)}.{' '}
+              {t.version(release.version, formatDate(release.date, lang))}{' '}
               <a href={release.url} target="_blank" rel="noopener noreferrer">
-                Release notes
+                {t.releaseNotes}
               </a>
             </p>
           </>
         ) : (
           <p class="note">
-            Downloads live on{' '}
+            {t.downloadsLiveOn}{' '}
             <a href={releasesPage} target="_blank" rel="noopener noreferrer">
               GitHub Releases
             </a>
@@ -112,12 +120,12 @@ const releasesPage = project.release ? `https://github.com/${project.release}/re
 
     {project.selfHost && (
       <section class="block" aria-labelledby="install-title">
-        <h2 id="install-title">Run your own</h2>
-        <p class="note">You need Docker with Compose. Then:</p>
+        <h2 id="install-title">{t.runYourOwn}</h2>
+        <p class="note">{t.needDocker}</p>
         <pre set:text={project.selfHost.commands} />
         <p class="note">
           <a href={project.selfHost.docs} target="_blank" rel="noopener noreferrer">
-            Full installation guide
+            {t.installGuide}
           </a>
         </p>
       </section>

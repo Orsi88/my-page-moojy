@@ -1,51 +1,65 @@
 ---
-import { withBase } from '../../utils/url';
 import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, publishedArticles, readingTime, type Article } from '../../utils/articles';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { publishedArticles, readingTime, type Article, type Version } from '../../../utils/articles';
+import { DEFAULT_LANG, LOCALES, HTML_LANG, formatDate, langOf, link } from '../../../i18n';
+import { languageName, ui } from '../../../i18n/ui';
 
+// Uma página por artigo em cada idioma: a tradução, ou o original com um aviso.
 export async function getStaticPaths() {
-  const articles = await publishedArticles();
-  return articles.map((entry, i) => ({
-    params: { slug: entry.id },
-    // vizinhos para a navegação no fim do texto (lista vai do mais novo ao mais antigo)
-    props: { entry, newer: articles[i - 1], older: articles[i + 1] },
-  }));
+  const paths = [];
+  for (const lang of LOCALES) {
+    const articles = await publishedArticles(lang);
+    paths.push(
+      ...articles.map((article, i) => ({
+        params: { lang: lang === DEFAULT_LANG ? undefined : lang, slug: article.slug },
+        // vizinhos para a navegação no fim do texto (lista vai do mais novo ao mais antigo)
+        props: { article, newer: articles[i - 1], older: articles[i + 1] },
+      })),
+    );
+  }
+  return paths;
 }
 
 interface Props {
-  entry: Article;
-  newer?: Article;
-  older?: Article;
+  article: Version<Article>;
+  newer?: Version<Article>;
+  older?: Version<Article>;
 }
-const { entry, newer, older } = Astro.props;
+const { article, newer, older } = Astro.props;
+const { entry, lang: written, fallback } = article;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).articles;
 const { Content, headings } = await render(entry);
 // Menu lateral: títulos (##) e subtítulos (###) do artigo; só aparece com pelo menos dois.
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// texto em outro idioma que o da página: marcado para leitores de tela e buscadores
+const textLang = written === lang ? undefined : HTML_LANG[written];
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description}>
   <article class="container article">
     <header>
-      <a class="back" href={withBase('/articles/')}>
+      <a class="back" href={link(lang, '/articles/')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M19 12H5M11 6l-6 6 6 6"></path>
         </svg>
-        Articles
+        {t.title}
       </a>
       <p class="meta">
-        <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date)}</time>
+        <time datetime={entry.data.date.toISOString()}>{formatDate(entry.data.date, lang)}</time>
         <span aria-hidden="true">·</span>
-        <span>{readingTime(entry)} min read</span>
+        <span>{ui(lang).minRead(readingTime(entry))}</span>
       </p>
-      <h1>{entry.data.title}</h1>
-      <p class="lead">{entry.data.description}</p>
+      <h1 lang={textLang}>{entry.data.title}</h1>
+      <p class="lead" lang={textLang}>{entry.data.description}</p>
+      {fallback && <p class="fallback">{t.onlyIn(languageName(written, lang))}</p>}
     </header>
 
     {toc.length >= 2 && (
-      <nav class="toc" aria-label="On this page">
-        <p class="toc-title">On this page</p>
-        <ol>
+      <nav class="toc" aria-label={t.onThisPage}>
+        <p class="toc-title">{t.onThisPage}</p>
+        <ol lang={textLang}>
           {toc.map((h) => (
             <li class={`d${h.depth}`}>
               <a href={`#${h.slug}`}>{h.text}</a>
@@ -55,24 +69,24 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
       </nav>
     )}
 
-    <div class="prose">
+    <div class="prose" lang={textLang}>
       <Content />
     </div>
 
     {(newer || older) && (
-      <nav class="pager" aria-label="More articles">
+      <nav class="pager" aria-label={t.more}>
         {older ? (
-          <a href={withBase(`/articles/${older.id}/`)}>
-            <span class="dir">Previous</span>
-            <span class="t">{older.data.title}</span>
+          <a href={link(lang, `/articles/${older.slug}/`)}>
+            <span class="dir">{t.previous}</span>
+            <span class="t">{older.entry.data.title}</span>
           </a>
         ) : (
           <span />
         )}
         {newer && (
-          <a class="next" href={withBase(`/articles/${newer.id}/`)}>
-            <span class="dir">Next</span>
-            <span class="t">{newer.data.title}</span>
+          <a class="next" href={link(lang, `/articles/${newer.slug}/`)}>
+            <span class="dir">{t.next}</span>
+            <span class="t">{newer.entry.data.title}</span>
           </a>
         )}
       </nav>
@@ -161,6 +175,12 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
       column-gap: 3rem;
       justify-content: center;
     }
+    /* margem automática num item do grid encolhe o item ao conteúdo; aqui ele ocupa a coluna */
+    header,
+    .prose,
+    .pager {
+      margin-inline: 0;
+    }
     header { grid-area: header; }
     .prose { grid-area: prose; }
     .pager { grid-area: pager; }
@@ -221,6 +241,15 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     line-height: 1.04;
     letter-spacing: -0.015em;
     text-wrap: balance;
+  }
+  .fallback {
+    margin: 1.25rem 0 0;
+    padding: 0.6rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
   }
   .lead {
     margin: 1.5rem 0 0;

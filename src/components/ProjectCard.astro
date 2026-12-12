@@ -4,22 +4,26 @@
 // ou o repositório enquanto o app não estiver no ar.
 import type { Project } from '../data/site';
 import { withBase } from '../utils/url';
+import { langOf, link, tx } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   project: Project;
   clone?: boolean; // cópia do carrossel infinito: fora da navegação por teclado
 }
 const { project, clone = false } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
 
 const external = project.direct ? (project.appUrl ?? project.repo) : null;
-const href = external ?? withBase(`/projects/${project.id}/`);
+const href = external ?? link(lang, `/projects/${project.id}/`);
 // o clique abre a prévia do projeto (ProjectsGrid); o link só vale sem JavaScript
-const action = 'View details';
+const action = t.viewDetails;
 ---
 
 {project.placeholder ? (
-  <div class="card blank" aria-label="Project in progress">
-    <span class="blank-label">In progress</span>
+  <div class="card blank" aria-label={t.inProgressLabel}>
+    <span class="blank-label">{t.inProgress}</span>
   </div>
 ) : (
   <a
@@ -33,7 +37,7 @@ const action = 'View details';
       {project.preview ? (
         <img
           src={withBase(project.preview)}
-          alt={`${project.name} preview`}
+          alt={t.previewAlt(project.name)}
           width="640"
           height="400"
           loading="lazy"
@@ -45,9 +49,9 @@ const action = 'View details';
       )}
     </div>
     <div class="body">
-      {project.kind && <span class="kind">{project.kind}</span>}
+      {project.kind && <span class="kind">{tx(project.kind, lang)}</span>}
       <h3>{project.name}</h3>
-      <p>{project.description ?? 'Details soon.'}</p>
+      <p>{project.description ? tx(project.description, lang) : t.detailsSoon}</p>
       <span class="more">
         {action}
         <svg viewBox="0 0 24 24" aria-hidden="true">

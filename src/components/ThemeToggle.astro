@@ -1,9 +1,18 @@
 ---
 // Alterna claro/escuro (RF-004). Sem escolha salva, segue o tema do sistema.
 // Preferência só no localStorage (RNF-005).
+import { langOf } from '../i18n';
+import { ui } from '../i18n/ui';
+const t = ui(langOf(Astro.currentLocale)).theme;
 ---
 
-<button class="theme-toggle" type="button" aria-label="Toggle theme">
+<button
+  class="theme-toggle"
+  type="button"
+  aria-label={t.toggle}
+  data-to-light={t.toLight}
+  data-to-dark={t.toDark}
+>
   <!-- lua: aparece no tema claro (vai para o escuro) -->
   <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
     <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"></path>
@@ -21,13 +30,13 @@
   const media = matchMedia('(prefers-color-scheme: dark)');
 
   const current = (): Theme => (root.dataset.theme === 'dark' ? 'dark' : 'light');
-  const label = (t: Theme) => (t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-
+  // os textos vêm do idioma da página (data-to-light / data-to-dark)
   const apply = (theme: Theme) => {
     root.dataset.theme = theme;
-    document
-      .querySelectorAll('.theme-toggle')
-      .forEach((btn) => btn.setAttribute('aria-label', label(theme)));
+    document.querySelectorAll<HTMLElement>('.theme-toggle').forEach((btn) => {
+      const label = theme === 'dark' ? btn.dataset.toLight : btn.dataset.toDark;
+      if (label) btn.setAttribute('aria-label', label);
+    });
   };
 
   apply(current());

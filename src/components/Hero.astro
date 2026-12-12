@@ -1,8 +1,12 @@
 ---
-import { withBase } from '../utils/url';
 // Hero: apresentação e chamadas. Textos em src/data/site.ts.
 import { site } from '../data/site';
-const { intro } = site;
+import { langOf, link, tx } from '../i18n';
+const lang = langOf(Astro.currentLocale);
+const intro = Object.fromEntries(Object.entries(site.intro).map(([k, v]) => [k, tx(v, lang)])) as Record<
+  keyof typeof site.intro,
+  string
+>;
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -17,7 +21,7 @@ const { intro } = site;
       <div class="row reveal" style="--d: 200ms">
         <p class="lead">{intro.text}</p>
         <div class="actions">
-          <a class="secondary" href={withBase('/articles/')}>
+          <a class="secondary" href={link(lang, '/articles/')}>
             {intro.secondary}
           </a>
           <a class="cta" href="#projects">

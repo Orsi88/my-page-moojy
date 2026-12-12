@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import ProjectsGrid from '../../components/ProjectsGrid.astro';
+import ArticlesTeaser from '../../components/ArticlesTeaser.astro';
+import LibraryTeaser from '../../components/LibraryTeaser.astro';
+import { langParams } from '../../i18n';
+
+export const getStaticPaths = langParams;
+---
+
+<BaseLayout overHero>
+  <Hero />
+  <ProjectsGrid />
+  <ArticlesTeaser />
+  <LibraryTeaser />
+</BaseLayout>

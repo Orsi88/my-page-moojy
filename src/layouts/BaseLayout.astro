@@ -11,6 +11,9 @@ import MokiMermaid from '../components/MokiMermaid.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
+import { HTML_LANG, LOCALES, DEFAULT_LANG, langOf, link, tx, unprefixed } from '../i18n';
+import { ui } from '../i18n/ui';
+import { stripBase } from '../utils/url';
 
 interface Props {
   title?: string;
@@ -18,18 +21,47 @@ interface Props {
   overHero?: boolean; // cabeçalho transparente sobre o hero (home)
 }
 
-const { title, description = site.description, overHero = false } = Astro.props;
-const pageTitle = title ? `${title} — ${site.name}` : site.title;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const { title, description = tx(site.description, lang), overHero = false } = Astro.props;
+const pageTitle = title ? `${title} — ${site.name}` : tx(site.title, lang);
+// a mesma página nos outros idiomas (para buscadores e para o seletor)
+const path = unprefixed(stripBase(Astro.url.pathname));
+const alternates = LOCALES.map((l) => ({ lang: l, href: new URL(link(l, path), Astro.site).href }));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const prefixed = LOCALES.filter((l) => l !== DEFAULT_LANG);
 ---
 
 <!doctype html>
-<html lang={site.lang}>
+<html lang={HTML_LANG[lang]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {alternates.map((a) => <link rel="alternate" hreflang={HTML_LANG[a.lang]} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+    <!-- Primeira visita: sem idioma guardado, segue o do navegador (português ou espanhol) e
+         guarda a escolha; depois vale só o seletor do cabeçalho. -->
+    <script is:inline define:vars={{ base, prefixed }}>
+      (() => {
+        try {
+          const rest = location.pathname.slice(base.length) || '/';
+          const here = prefixed.find((l) => rest === '/' + l || rest.startsWith('/' + l + '/'));
+          let pick = localStorage.getItem('lang');
+          if (here) return pick || localStorage.setItem('lang', here); // um link de idioma vale como está
+          if (!pick) {
+            // primeira visita: o idioma do navegador
+            const nav = (navigator.languages || [navigator.language]).map((l) => l.toLowerCase());
+            pick = nav[0]?.startsWith('pt') ? 'pt-br' : nav[0]?.startsWith('es') ? 'es' : 'en';
+            localStorage.setItem('lang', pick);
+          }
+          // página sem prefixo (inglês): vai para o idioma escolhido
+          if (prefixed.includes(pick)) location.replace(base + '/' + pick + rest + location.search + location.hash);
+        } catch {}
+      })();
+    </script>
     <!-- Aplica o tema antes da pintura para evitar flash (RF-004). -->
     <script is:inline>
       (() => {
@@ -43,7 +75,7 @@ const pageTitle = title ? `${title} — ${site.name}` : site.title;
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#main">
-      Skip to content
+      {t.skip}
     </a>
     <SiteHeader overHero={overHero} />
     <main id="main">

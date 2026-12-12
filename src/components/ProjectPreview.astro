@@ -3,17 +3,20 @@
 // Mostra tipo, descrição, linguagem, licença, contribuidores e o botão de acesso.
 import { accessLabel, people, type Project } from '../data/site';
 import { repoInfo } from '../utils/github';
-import { withBase } from '../utils/url';
+import { langOf, link, tx } from '../i18n';
+import { ui } from '../i18n/ui';
 
 interface Props {
   project: Project;
 }
 const { project } = Astro.props;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
 const info = project.repo ? await repoInfo(project.repo, people) : null;
 
 // para onde o botão principal leva
 const external = project.direct ? (project.appUrl ?? project.repo) : null;
-const accessHref = external ?? withBase(`/projects/${project.id}/`);
+const accessHref = external ?? link(lang, `/projects/${project.id}/`);
 const showAccess = Boolean(project.direct ? project.appUrl : project.description);
 const titleId = `preview-title-${project.id}`;
 // sem descrição nem repositório: o projeto ainda não foi publicado
@@ -22,7 +25,7 @@ const empty = !project.description && !project.repo;
 
 <dialog class="preview" id={`preview-${project.id}`} aria-labelledby={titleId}>
   <div class:list={['inner', { empty }]} tabindex="-1" autofocus>
-    <button class="close" type="button" data-close aria-label="Close preview">
+    <button class="close" type="button" data-close aria-label={t.closePreview}>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 6l12 12M18 6 6 18"></path>
       </svg>
@@ -30,31 +33,28 @@ const empty = !project.description && !project.repo;
 
     {empty ? (
       <div class="nothing">
-        <p class="eyebrow">Not published yet</p>
+        <p class="eyebrow">{t.notPublished}</p>
         <h2 id={titleId}>{project.name}</h2>
-        <p class="description">
-          This one hasn’t been uploaded yet. It exists, it’s just still in the oven. Check back
-          soon.
-        </p>
+        <p class="description">{t.notPublishedText}</p>
       </div>
     ) : (
       <>
         <div class="main">
-          {project.kind && <p class="eyebrow">{project.kind}</p>}
+          {project.kind && <p class="eyebrow">{tx(project.kind, lang)}</p>}
           <h2 id={titleId}>{project.name}</h2>
-          <p class="description">{project.description}</p>
+          <p class="description">{project.description && tx(project.description, lang)}</p>
 
           {info && (info.language || info.license) && (
             <dl class="meta">
               {info.language && (
                 <div>
-                  <dt>Language</dt>
+                  <dt>{t.language}</dt>
                   <dd>{info.language}</dd>
                 </div>
               )}
               {info.license && (
                 <div>
-                  <dt>License</dt>
+                  <dt>{t.license}</dt>
                   <dd>{info.license}</dd>
                 </div>
               )}
@@ -63,8 +63,8 @@ const empty = !project.description && !project.repo;
         </div>
 
         {info && info.people.length > 0 && (
-          <section class="people" aria-label="Contributors">
-            <h3>{info.people.length === 1 ? 'Made by' : 'Contributors'}</h3>
+          <section class="people" aria-label={t.contributors}>
+            <h3>{info.people.length === 1 ? t.madeBy : t.contributors}</h3>
             <ul>
               {info.people.map((person) => (
                 <li>
@@ -86,7 +86,7 @@ const empty = !project.description && !project.repo;
           <div class="actions">
             {project.repo && (
               <a class="secondary" href={project.repo} target="_blank" rel="noopener noreferrer">
-                View on GitHub
+                {t.viewOnGitHub}
               </a>
             )}
             {showAccess && (
@@ -96,7 +96,7 @@ const empty = !project.description && !project.repo;
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
               >
-                {accessLabel(project)}
+                {accessLabel(project, lang)}
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   {external ? <path d="M7 17 17 7M8 7h9v9" /> : <path d="M5 12h14M13 6l6 6-6 6" />}
                 </svg>

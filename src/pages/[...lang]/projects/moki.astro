@@ -1,15 +1,22 @@
 ---
 // Página do Moki, com a cara dele: aconchegante, cor de café e um gato que julga você.
 // Imagens: public/projects/moki/ (vindas do repositório do Moki). Textos baseados no README.
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SectionNav from '../../components/SectionNav.astro';
-import ProjectPeople from '../../components/ProjectPeople.astro';
-import { allProjects, people } from '../../data/site';
-import { formatDate } from '../../utils/articles';
-import { repoInfo } from '../../utils/github';
-import { latestRelease } from '../../utils/releases';
-import { withBase } from '../../utils/url';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import ProjectPeople from '../../../components/ProjectPeople.astro';
+import { allProjects, people } from '../../../data/site';
+import { formatDate, langOf, langParams, link, tx } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
+import { mokiText } from '../../../i18n/pages/moki';
+import { repoInfo } from '../../../utils/github';
+import { latestRelease } from '../../../utils/releases';
+import { withBase } from '../../../utils/url';
 
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
+const m = mokiText(lang);
 const project = allProjects.find((p) => p.id === 'moki')!;
 const releasesPage = `https://github.com/${project.release}/releases`;
 const [release, info] = await Promise.all([
@@ -19,134 +26,76 @@ const [release, info] = await Promise.all([
 const windows = release?.downloads.find((d) => d.file.endsWith('.exe'));
 const vsix = release?.downloads.find((d) => d.file.endsWith('.vsix'));
 
-const features = [
-  {
-    cat: 'folder',
-    title: 'Projects & context',
-    text: 'Workspaces with confirmed context, inbox, notes and deliveries in one place. Link an existing folder without copying it.',
-  },
-  {
-    cat: 'pencil',
-    title: 'Notes & quick assistants',
-    text: 'Markdown notes with / commands and @ mentions. One-click assistants improve, summarize or review, and nothing changes until you approve.',
-  },
-  {
-    cat: 'robot',
-    title: 'Activities, skills & agents',
-    text: 'Reusable requests, procedures and roles. Operations chain agents together, and runs record what happened and what was delivered.',
-  },
-  {
-    cat: 'chat',
-    title: 'Project chat',
-    text: 'Claude Code or Codex in tabs, with the project’s files, skills and MCP tools at hand. Ctrl+L and you’re in.',
-  },
-  {
-    cat: 'document',
-    title: 'Documents, PDFs & diagrams',
-    text: 'Edit Markdown, read and comment PDFs, present slides, and open Mermaid, PlantUML and Excalidraw without leaving the project.',
-  },
-  {
-    cat: 'plug',
-    title: 'Routines & integrations',
-    text: 'Scheduled read-only checks, MCP connections, and the same context inside your IDE through the VS Code extension.',
-  },
-];
-
-const ais = [
-  'Claude Code',
-  'Codex',
-  'Gemini',
-  'Cursor',
-  'Antigravity',
-  'Copilot Chat',
-  'a plain web chat',
-];
+const ais = ['Claude Code', 'Codex', 'Gemini', 'Cursor', 'Antigravity', 'Copilot Chat', m.plainChat];
 
 const hasPeople = Boolean(info && info.people.length > 0);
 const sections = [
   { id: 'top', label: 'Moki' },
-  { id: 'features', label: 'What it does' },
-  { id: 'works', label: 'Works with' },
-  { id: 'how', label: 'How it works' },
-  { id: 'download', label: 'Download' },
-  ...(hasPeople ? [{ id: 'people', label: 'Contributors' }] : []),
-  { id: 'outro', label: 'Get it' },
-];
-
-const steps = [
-  'Choose or create a workspace.',
-  'Create a project, or open an existing folder as one.',
-  'Add files, notes and confirmed context.',
-  'Call an activity, agent, skill or operation, and pick your AI.',
-  'Review, approve the important steps, and pick it up again whenever you want.',
+  { id: 'features', label: m.sections.features },
+  { id: 'works', label: m.sections.works },
+  { id: 'how', label: m.sections.how },
+  { id: 'download', label: m.sections.download },
+  ...(hasPeople ? [{ id: 'people', label: m.sections.people }] : []),
+  { id: 'outro', label: m.sections.outro },
 ];
 ---
 
-<BaseLayout title="Moki" description={project.description ?? undefined}>
+<BaseLayout title="Moki" description={project.description ? tx(project.description, lang) : undefined}>
   <div class="moki">
     <!-- abertura -->
     <section class="hero" id="top">
       <div class="container hero-grid">
         <div class="hero-text">
-          <a class="back" href={withBase('/#projects')}>
+          <a class="back" href={link(lang, '/#projects')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6"></path>
             </svg>
-            Projects
+            {t.back}
           </a>
-          <p class="eyebrow">{project.kind} · Open source</p>
+          <p class="eyebrow">{tx(project.kind, lang)} · {m.openSource}</p>
           <h1>
-            Organize the chaos. <em>The cat will judge you anyway.</em>
+            {m.heading} <em>{m.headingAccent}</em>
           </h1>
-          <p class="lead">
-            Moki turns a folder into a living project for AI-assisted work, with context, notes
-            and agents in one place.
-          </p>
+          <p class="lead">{m.lead}</p>
           <div class="actions">
             <a class="cta" href={windows?.url ?? releasesPage}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path>
               </svg>
-              Download for Windows
+              {m.downloadWindows}
             </a>
             <a class="secondary" href={project.repo!} target="_blank" rel="noopener noreferrer">
-              View on GitHub
+              {t.viewOnGitHub}
             </a>
           </div>
         </div>
         <img
           class="pixel hero-cat"
           src={withBase('/projects/moki/hero.png')}
-          alt="A pixel-art cat glaring at a laptop, with a cup of coffee"
+          alt={m.heroAlt}
           width="600"
           height="480"
         />
       </div>
       <!-- as três promessas -->
-      <div class="promises container" role="group" aria-label="What Moki doesn’t do">
-      <div>
-        <p class="big">No account.</p>
-        <p>Nothing to sign up for.</p>
-      </div>
-      <div>
-        <p class="big">No server.</p>
-        <p>Everything stays on your machine.</p>
-      </div>
-      <div>
-        <p class="big">No lock-in.</p>
-          <p>Plain files, any AI.</p>
-        </div>
+      <div class="promises container" role="group" aria-label={m.promisesLabel}>
+        {m.promises.map((p) => (
+          <div>
+            <p class="big">{p.big}</p>
+            <p>{p.text}</p>
+          </div>
+        ))}
       </div>
     </section>
 
     <!-- o que faz -->
     <section class="container block screen" id="features" aria-labelledby="features-title">
-      <p class="eyebrow">What it does</p>
+      <p class="eyebrow">{m.sections.features}</p>
       <h2 id="features-title">
-        A whole desk, <em>minus the mess.</em>
+        {m.featuresHeading} <em>{m.featuresAccent}</em>
       </h2>
       <ul class="features">
-        {features.map((f) => (
+        {m.features.map((f) => (
           <li>
             <img
               class="pixel"
@@ -166,14 +115,11 @@ const steps = [
     <!-- funciona com -->
     <section class="container block split screen works" id="works" aria-labelledby="ai-title">
       <div>
-        <p class="eyebrow">Works with</p>
+        <p class="eyebrow">{m.sections.works}</p>
         <h2 id="ai-title">
-          Works with the AI <em>you already use.</em>
+          {m.worksHeading} <em>{m.worksAccent}</em>
         </h2>
-        <p class="note">
-          You pick the tool. Moki prepares the request, keeps the project tidy and lets you continue
-          later, even in another tool.
-        </p>
+        <p class="note">{m.worksNote}</p>
       </div>
       <ul class="chips">
         {ais.map((ai) => (
@@ -185,12 +131,12 @@ const steps = [
     <!-- como funciona -->
     <section class="container block how screen" id="how" aria-labelledby="how-title">
       <div>
-        <p class="eyebrow">How it works</p>
+        <p class="eyebrow">{m.sections.how}</p>
         <h2 id="how-title">
-          Five steps. <em>The cat counted.</em>
+          {m.howHeading} <em>{m.howAccent}</em>
         </h2>
         <ol class="steps">
-          {steps.map((s) => (
+          {m.steps.map((s) => (
             <li>{s}</li>
           ))}
         </ol>
@@ -198,7 +144,7 @@ const steps = [
       <img
         class="pixel"
         src={withBase('/projects/moki/thinking.png')}
-        alt="A pixel-art cat thinking in front of a laptop, books and coffee"
+        alt={m.thinkingAlt}
         width="600"
         height="376"
         loading="lazy"
@@ -210,21 +156,21 @@ const steps = [
       {release && release.downloads.length ? (
         <>
           <div>
-            <p class="eyebrow">Download</p>
-            <h2 id="download-title">Get Moki</h2>
+            <p class="eyebrow">{m.sections.download}</p>
+            <h2 id="download-title">{m.getMoki}</h2>
             <p class="note">
-              Version {release.version}, released {formatDate(release.date)}.{' '}
+              {t.version(release.version, formatDate(release.date, lang))}{' '}
               <a href={release.url} target="_blank" rel="noopener noreferrer">
-                Release notes
+                {t.releaseNotes}
               </a>
-              . A newer installer updates the app without touching your workspaces.
+              . {m.updateNote}
             </p>
           </div>
           <ul class="downloads">
             {[windows, vsix].filter(Boolean).map((d) => (
               <li>
                 <a href={d!.url}>
-                  <span class="d-label">{d!.label}</span>
+                  <span class="d-label">{t.downloads[d!.kind]}</span>
                   <span class="d-file">
                     {d!.file} · {d!.size}
                   </span>
@@ -238,10 +184,10 @@ const steps = [
         </>
       ) : (
         <div>
-          <p class="eyebrow">Download</p>
-          <h2 id="download-title">Get Moki</h2>
+          <p class="eyebrow">{m.sections.download}</p>
+          <h2 id="download-title">{m.getMoki}</h2>
           <p class="note">
-          Downloads live on{' '}
+          {t.downloadsLiveOn}{' '}
           <a href={releasesPage} target="_blank" rel="noopener noreferrer">
             GitHub Releases
           </a>
@@ -254,8 +200,8 @@ const steps = [
     <!-- quem fez -->
     {info && info.people.length > 0 && (
       <section class="container block screen" id="people" aria-labelledby="people-title">
-        <p class="eyebrow">Contributors</p>
-        <h2 id="people-title">The humans behind the cat</h2>
+        <p class="eyebrow">{m.sections.people}</p>
+        <h2 id="people-title">{m.peopleHeading}</h2>
         <ProjectPeople people={info.people} />
       </section>
     )}
@@ -266,20 +212,20 @@ const steps = [
         <img
           class="pixel"
           src={withBase('/projects/moki/box.png')}
-          alt="A curious pixel-art cat peeking out of a box"
+          alt={m.boxAlt}
           width="560"
           height="351"
           loading="lazy"
         />
         <div>
           <h2>
-            Still here? <em>The cat noticed.</em>
+            {m.outroHeading} <em>{m.outroAccent}</em>
           </h2>
           <a class="cta" href={windows?.url ?? releasesPage}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path>
             </svg>
-            Download Moki
+            {m.downloadMoki}
           </a>
         </div>
       </div>

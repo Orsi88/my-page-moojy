@@ -1,32 +1,59 @@
 // Conteúdo central do site (RF-012). Textos, links e projetos ficam só aqui.
 // PROVISÓRIO = pendente de validação (spec §10). Não preencher com conteúdo inventado.
+// Textos com { en, 'pt-br', es } têm uma versão por idioma (src/i18n/); um texto simples vale
+// para todos (nomes próprios, links). O inglês é o idioma padrão do site, por escolha da autora;
+// as versões PT-BR e ES são PROPOSTA de tradução, pendentes de revisão.
+import type { Lang, Localized } from '../i18n';
+import { ui } from '../i18n/ui';
 
-export const PROVISIONAL = 'Pending';
+/** Texto traduzido ou o mesmo em todos os idiomas. */
+export type Text = string | Localized;
 
 export const site = {
   name: 'Moojy',
-  title: 'Moojy — My Page',
-  description: 'Moojy’s personal page: open source projects, articles and a small library.',
-  lang: 'en',
+  title: { en: 'Moojy — My Page', 'pt-br': 'Moojy — Minha página', es: 'Moojy — Mi página' } as Text,
+  description: {
+    en: 'Moojy’s personal page: open source projects, articles and a small library.',
+    'pt-br': 'A página pessoal da Moojy: projetos open source, artigos e uma pequena biblioteca.',
+    es: 'La página personal de Moojy: proyectos open source, artículos y una pequeña biblioteca.',
+  } as Text,
   // Apresentação do hero. Ajuste livremente o texto.
-  // O site inteiro é em inglês, por escolha da autora.
   intro: {
-    eyebrow: 'Personal page, mildly opinionated',
-    heading: 'You made it.',
-    headingAccent: 'The link worked.', // aparece em itálico, logo depois do título
-    text: 'Open source projects, unsolicited opinions and a few resources that might save you an afternoon. All thoroughly tested in production.',
-    primary: 'See the projects',
-    secondary: 'Read the opinions',
+    eyebrow: {
+      en: 'Personal page, mildly opinionated',
+      'pt-br': 'Página pessoal, levemente opinativa',
+      es: 'Página personal, ligeramente opinada',
+    } as Text,
+    heading: { en: 'You made it.', 'pt-br': 'Você chegou.', es: 'Llegaste.' } as Text,
+    // aparece em itálico, logo depois do título
+    headingAccent: {
+      en: 'The link worked.',
+      'pt-br': 'O link funcionou.',
+      es: 'El enlace funcionó.',
+    } as Text,
+    text: {
+      en: 'Open source projects, unsolicited opinions and a few resources that might save you an afternoon. All thoroughly tested in production.',
+      'pt-br':
+        'Projetos open source, opiniões não solicitadas e alguns recursos que podem te poupar uma tarde. Tudo devidamente testado em produção.',
+      es: 'Proyectos open source, opiniones no solicitadas y algunos recursos que podrían ahorrarte una tarde. Todo debidamente probado en producción.',
+    } as Text,
+    primary: { en: 'See the projects', 'pt-br': 'Ver os projetos', es: 'Ver los proyectos' } as Text,
+    secondary: {
+      en: 'Read the opinions',
+      'pt-br': 'Ler as opiniões',
+      es: 'Leer las opiniones',
+    } as Text,
   },
 };
 
-export type NavItem = { label: string; href: string };
+// Menu do cabeçalho: o texto de cada item vem de src/i18n/ui.ts (nav.<key>).
+export type NavItem = { key: 'home' | 'projects' | 'articles' | 'library'; href: string };
 
 export const nav: NavItem[] = [
-  { label: 'Home', href: '/' },
-  { label: 'Projects', href: '/#projects' },
-  { label: 'Articles', href: '/articles/' },
-  { label: 'Library', href: '/library/' },
+  { key: 'home', href: '/' },
+  { key: 'projects', href: '/#projects' },
+  { key: 'articles', href: '/articles/' },
+  { key: 'library', href: '/library/' },
 ];
 
 // Cada projeto tem uma página própria em /projects/<id>/ (src/pages/projects/[slug].astro).
@@ -34,8 +61,8 @@ export const nav: NavItem[] = [
 export type Project = {
   id: string; // vira o endereço: /projects/<id>/
   name: string;
-  kind: string | null; // tipo do projeto, mostrado acima do nome (ex.: 'Web app')
-  description: string | null; // null = "Details soon."
+  kind: Text | null; // tipo do projeto, mostrado acima do nome (ex.: 'Web app')
+  description: Text | null; // null = "Details soon."
   preview: string | null; // imagem em /public (ex.: '/projects/toki.png'); null = sem imagem
   repo: string | null; // repositório no GitHub
   // Onde o projeto roda. null = ainda não está no ar (aparece "Coming soon").
@@ -57,21 +84,25 @@ export type Project = {
 // Projetos da home, em duas seções. Para incluir um projeto, acrescente um item na lista certa.
 export const projectGroups: {
   id: string;
-  title: string;
-  empty: string;
+  title: Text;
+  empty: Text;
   items: Project[];
 }[] = [
   {
     id: 'open-source',
     title: 'Open source',
-    empty: 'Nothing here yet.',
+    empty: { en: 'Nothing here yet.', 'pt-br': 'Nada aqui ainda.', es: 'Nada por aquí todavía.' },
     items: [
       {
         id: 'toki',
         name: 'Toki',
-        kind: 'Web app',
-        description:
-          'Generates and validates test data, files and documents. Everything runs in your browser, so nothing leaves your machine.',
+        kind: { en: 'Web app', 'pt-br': 'App web', es: 'App web' },
+        description: {
+          en: 'Generates and validates test data, files and documents. Everything runs in your browser, so nothing leaves your machine.',
+          'pt-br':
+            'Gera e valida dados de teste, arquivos e documentos. Tudo roda no seu navegador, então nada sai da sua máquina.',
+          es: 'Genera y valida datos de prueba, archivos y documentos. Todo se ejecuta en tu navegador, así que nada sale de tu máquina.',
+        },
         preview: '/projects/toki/preview.webp',
         repo: 'https://github.com/Orsi88/Toki',
         appUrl: 'https://toki.moojy.com.br',
@@ -80,9 +111,17 @@ export const projectGroups: {
       {
         id: 'moki',
         name: 'Moki',
-        kind: 'Desktop app · VS Code extension',
-        description:
-          'A local workspace for AI-assisted work. It turns a folder into a project with context, notes, activities and agents, and works with the AI you already use. No account, no server, no lock-in.',
+        kind: {
+          en: 'Desktop app · VS Code extension',
+          'pt-br': 'App para desktop · extensão do VS Code',
+          es: 'App de escritorio · extensión de VS Code',
+        },
+        description: {
+          en: 'A local workspace for AI-assisted work. It turns a folder into a project with context, notes, activities and agents, and works with the AI you already use. No account, no server, no lock-in.',
+          'pt-br':
+            'Um espaço de trabalho local para trabalhar com IA. Transforma uma pasta num projeto com contexto, notas, atividades e agentes, e funciona com a IA que você já usa. Sem conta, sem servidor, sem amarras.',
+          es: 'Un espacio de trabajo local para trabajar con IA. Convierte una carpeta en un proyecto con contexto, notas, actividades y agentes, y funciona con la IA que ya usas. Sin cuenta, sin servidor, sin ataduras.',
+        },
         preview: '/projects/moki/preview.webp',
         repo: 'https://github.com/Orsi88/Moki',
         release: 'Orsi88/Moki',
@@ -91,9 +130,13 @@ export const projectGroups: {
       {
         id: 'nexo',
         name: 'Nexo',
-        kind: 'Self-hosted',
-        description:
-          'An open source panel to discover, configure, run, monitor and share test automation pipelines on Azure DevOps and GitHub Actions. There is no hosted version: you run your own instance.',
+        kind: { en: 'Self-hosted', 'pt-br': 'Auto-hospedado', es: 'Autoalojado' },
+        description: {
+          en: 'An open source panel to discover, configure, run, monitor and share test automation pipelines on Azure DevOps and GitHub Actions. There is no hosted version: you run your own instance.',
+          'pt-br':
+            'Um painel open source para descobrir, configurar, executar, monitorar e compartilhar pipelines de automação de testes no Azure DevOps e no GitHub Actions. Não existe versão hospedada: você roda a sua própria instância.',
+          es: 'Un panel open source para descubrir, configurar, ejecutar, monitorear y compartir pipelines de automatización de pruebas en Azure DevOps y GitHub Actions. No hay versión alojada: ejecutas tu propia instancia.',
+        },
         preview: '/projects/nexo/preview.webp',
         repo: 'https://github.com/Orsi88/nexo',
         selfHost: {
@@ -107,18 +150,51 @@ export const projectGroups: {
   },
   {
     id: 'random',
-    title: 'Random projects',
-    empty: 'Nothing here yet. Give it a weekend or two.',
+    title: { en: 'Random projects', 'pt-br': 'Projetos aleatórios', es: 'Proyectos aleatorios' },
+    empty: {
+      en: 'Nothing here yet. Give it a weekend or two.',
+      'pt-br': 'Nada aqui ainda. Dê um ou dois fins de semana.',
+      es: 'Nada por aquí todavía. Dale un fin de semana o dos.',
+    },
     items: [
+      // Página própria em src/pages/[...lang]/projects/<id>.astro; textos baseados nos repositórios.
+      // Sem licença declarada nos repositórios: não chamar de open source.
       {
         id: 'libelula',
         name: 'Libélula',
-        kind: null,
-        description: null,
-        preview: null,
-        repo: null,
+        kind: {
+          en: 'University project · Research',
+          'pt-br': 'Projeto da faculdade · IC',
+          es: 'Proyecto universitario · Investigación',
+        },
+        description: {
+          en: 'Visual monitoring of structures with computer vision. Inspection images are analyzed and possible anomalies, such as concrete cracks, go to human review. The system never issues a structural diagnosis on its own.',
+          'pt-br':
+            'Monitoramento visual de estruturas com visão computacional. As imagens das inspeções são analisadas e as possíveis anomalias, como trincas no concreto, vão para revisão humana. O sistema nunca emite um diagnóstico estrutural sozinho.',
+          es: 'Monitoreo visual de estructuras con visión por computadora. Las imágenes de las inspecciones se analizan y las posibles anomalías, como grietas en el hormigón, pasan a revisión humana. El sistema nunca emite un diagnóstico estructural por su cuenta.',
+        },
+        preview: '/projects/libelula/preview.webp',
+        repo: 'https://github.com/Orsi88/libelula',
+        customPage: true,
       },
-      { id: 'convia', name: 'Convia', kind: null, description: null, preview: null, repo: null },
+      {
+        id: 'convia',
+        name: 'Convia',
+        kind: {
+          en: 'University project · Extension',
+          'pt-br': 'Projeto da faculdade · Extensão',
+          es: 'Proyecto universitario · Extensión',
+        },
+        description: {
+          en: 'Compares candidate corridors for railway expansion studies, starting from Goiás, with public data and Python. The API and the web panel with map and ranking run locally.',
+          'pt-br':
+            'Compara corredores candidatos a estudos de expansão ferroviária, a partir de Goiás, com dados públicos e Python. A API e o painel web com mapa e ranking rodam localmente.',
+          es: 'Compara corredores candidatos para estudios de expansión ferroviaria, a partir de Goiás, con datos públicos y Python. La API y el panel web con mapa y ranking se ejecutan localmente.',
+        },
+        preview: '/projects/convia/preview.webp',
+        repo: 'https://github.com/Orsi88/convia',
+        customPage: true,
+      },
       {
         id: 'in-progress',
         name: 'In progress',
@@ -142,16 +218,18 @@ export const people: Record<string, { name?: string; linkedin?: string }> = {
 
 // Texto do botão principal da prévia, conforme o tipo de projeto.
 // Projeto com página própria: o botão leva a ela, então convida a conhecer (o download fica lá dentro).
-export const accessLabel = (p: Project) =>
-  p.direct && p.appUrl
-    ? `Open ${p.name}`
+export const accessLabel = (p: Project, lang: Lang) => {
+  const t = ui(lang).projects;
+  return p.direct && p.appUrl
+    ? t.open(p.name)
     : p.customPage
-      ? 'Explore'
+      ? t.explore
       : p.release
-        ? 'Download'
+        ? t.download
         : p.selfHost
-          ? 'Run your own'
-          : 'View project';
+          ? t.runYourOwn
+          : t.viewProject;
+};
 
 // Links públicos do rodapé. `href: null` = pendente (o link não aparece até ser preenchido).
 export type PublicLink = { label: string; href: string | null; icon?: 'linkedin' };

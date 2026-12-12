@@ -32,7 +32,7 @@ function axes(spec: ChartSpec, draw: (x: (i: number) => number, y: (v: number) =
   return `<svg viewBox="0 0 ${W} ${H}" class="chart-svg"${aria(spec)}>${out}${draw(x, y, band)}</svg>`;
 }
 
-const aria = (spec: ChartSpec) => ` role="img" aria-label="${esc(spec.title || 'Chart')}"`;
+const aria = (spec: ChartSpec) => ` role="img" aria-label="${esc(spec.title)}"`;
 
 const bars = (spec: ChartSpec) =>
   axes(spec, (x, y, band) => {
@@ -102,21 +102,23 @@ const table = (spec: ChartSpec) =>
   `</tbody></table>`;
 
 /** O HTML do gráfico, ou o motivo (com o código) quando o bloco não é um gráfico válido. */
-export function chartHtml(source: string): string {
+export function chartHtml(source: string, t: { chart: string; chartError: string; viewData: string }): string {
   const spec = parseChart(source);
   if ('error' in spec) {
     const reason = spec.error.replace(/\{(\w+)\}/g, (_, k: string) => String(spec.values?.[k] ?? k));
     return (
-      `<figure class="moki-block" data-moki="chart"><p class="moki-block__error">This chart could not be drawn: ${esc(reason)}</p>` +
+      `<figure class="moki-block" data-moki="chart"><p class="moki-block__error">${esc(t.chartError)} ${esc(reason)}</p>` +
       `<pre><code>${esc(source)}</code></pre></figure>`
     );
   }
-  const svg = spec.type === 'pie' ? pie(spec) : spec.type === 'line' ? lines(spec) : bars(spec);
+  // Sem título, o desenho ainda tem um nome para leitores de tela.
+  const named = { ...spec, title: spec.title || t.chart };
+  const svg = spec.type === 'pie' ? pie(named) : spec.type === 'line' ? lines(named) : bars(named);
   return (
     `<figure class="moki-block moki-chart" data-moki="chart">` +
     (spec.title ? `<figcaption>${esc(spec.title)}</figcaption>` : '') +
     svg +
     (spec.type === 'pie' || spec.series.length > 1 ? legend(spec) : '') +
-    `<details><summary>View data</summary>${table(spec)}</details></figure>`
+    `<details><summary>${esc(t.viewData)}</summary>${table(spec)}</details></figure>`
   );
 }

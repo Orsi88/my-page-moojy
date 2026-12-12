@@ -1,30 +1,33 @@
 ---
-import { withBase } from '../../utils/url';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import { formatDate, publishedArticles, readingTime } from '../../utils/articles';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { publishedArticles, readingTime } from '../../../utils/articles';
+import { formatDate, HTML_LANG, langOf, langParams, link } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
 
-const articles = await publishedArticles();
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang);
+const articles = await publishedArticles(lang);
 ---
 
-<BaseLayout title="Articles" description="Notes and unsolicited opinions by Moojy.">
+<BaseLayout title={t.articles.title} description={t.articles.description}>
   <div class="container">
-    <PageHeader
-      eyebrow="Articles"
-      title="Unsolicited opinions."
-      intro="Notes on software quality, tools and whatever seems important at 2 a.m."
-    />
+    <PageHeader eyebrow={t.articles.title} title={t.articles.heading} intro={t.articles.intro} />
 
     {articles.length ? (
       <ol class="list">
-        {articles.map((a) => (
+        {articles.map(({ slug, entry: a, lang: written }) => (
           <li>
-            <a href={withBase(`/articles/${a.id}/`)}>
-              <time datetime={a.data.date.toISOString()}>{formatDate(a.data.date, 'medium')}</time>
+            <a href={link(lang, `/articles/${slug}/`)} hreflang={written === lang ? undefined : HTML_LANG[written]}>
+              <time datetime={a.data.date.toISOString()}>{formatDate(a.data.date, lang, 'medium')}</time>
               <span class="body">
-                <span class="title">{a.data.title}</span>
-                <span class="description">{a.data.description}</span>
-                <span class="meta">{readingTime(a)} min read</span>
+                <span class="title" lang={written === lang ? undefined : HTML_LANG[written]}>{a.data.title}</span>
+                <span class="description" lang={written === lang ? undefined : HTML_LANG[written]}>
+                  {a.data.description}
+                </span>
+                <span class="meta">{t.minRead(readingTime(a))}</span>
               </span>
               <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
@@ -35,8 +38,8 @@ const articles = await publishedArticles();
       </ol>
     ) : (
       <div class="empty">
-        <p class="empty-title">Nothing published yet.</p>
-        <p>The drafts exist, I promise. They’re just going through a very rigorous review.</p>
+        <p class="empty-title">{t.articles.emptyTitle}</p>
+        <p>{t.articles.emptyText}</p>
       </div>
     )}
   </div>

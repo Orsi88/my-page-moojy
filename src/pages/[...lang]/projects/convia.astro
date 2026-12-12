@@ -1,0 +1,458 @@
+---
+// Página do Convia, com a cara do painel: fundo grafite, laranja e a raposa.
+// Imagens: public/projects/convia/ (prints do painel rodando localmente e o mascote do repositório).
+// Textos: src/i18n/pages/convia.ts, baseados no README e em docs/ do repositório.
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SectionNav from '../../../components/SectionNav.astro';
+import ProjectPeople from '../../../components/ProjectPeople.astro';
+import { allProjects, people } from '../../../data/site';
+import { langOf, langParams, link, tx } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
+import { conviaText } from '../../../i18n/pages/convia';
+import { repoInfo } from '../../../utils/github';
+import { withBase } from '../../../utils/url';
+
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).projects;
+const c = conviaText(lang);
+const project = allProjects.find((p) => p.id === 'convia')!;
+const info = await repoInfo(project.repo!, people);
+const img = (name: string) => withBase(`/projects/convia/${name}.webp`);
+
+const commands = [
+  'git clone https://github.com/Orsi88/convia.git',
+  'cd convia',
+  'python -m venv .venv',
+  '.\\.venv\\Scripts\\python.exe -m pip install -e .',
+  '.\\.venv\\Scripts\\python.exe -m uvicorn convia.api:app',
+].join('\n');
+
+const hasPeople = Boolean(info && info.people.length > 0);
+const sections = [
+  { id: 'top', label: 'Convia' },
+  { id: 'panel', label: c.sections.panel },
+  { id: 'ipf', label: c.sections.ipf },
+  { id: 'data', label: c.sections.data },
+  { id: 'run', label: c.sections.run },
+  ...(hasPeople ? [{ id: 'people', label: c.sections.people }] : []),
+];
+---
+
+<BaseLayout title="Convia" description={project.description ? tx(project.description, lang) : undefined}>
+  <div class="convia">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <a class="back" href={link(lang, '/#projects')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+            {t.back}
+          </a>
+          <p class="eyebrow">{c.eyebrow}</p>
+          <h1>{c.heading} <em>{c.headingAccent}</em></h1>
+          <p class="lead">{c.lead}</p>
+          <div class="actions">
+            <a class="cta" href="#run">
+              {c.runIt}
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+            </a>
+            <a class="secondary" href={project.repo!} target="_blank" rel="noopener noreferrer">{t.viewOnGitHub}</a>
+          </div>
+        </div>
+        <img class="mascot" src={img('mascot')} alt={c.mascotAlt} width="480" height="439" />
+      </div>
+    </section>
+
+    <section class="container block screen" id="panel" aria-labelledby="panel-title">
+      <p class="eyebrow">{c.sections.panel}</p>
+      <h2 id="panel-title">{c.panelHeading} <em>{c.panelAccent}</em></h2>
+      <p class="note intro">{c.panelText}</p>
+      <img class="shot" src={img('preview')} alt={c.panelAlt} width="1280" height="800" loading="lazy" />
+      <ul class="shots">
+        {c.shots.map((s) => (
+          <li>
+            <img class="shot" src={img(s.src)} alt="" width="1280" height="800" loading="lazy" />
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="container block screen" id="ipf" aria-labelledby="ipf-title">
+      <p class="eyebrow">{c.sections.ipf}</p>
+      <h2 id="ipf-title">{c.ipfHeading} <em>{c.ipfAccent}</em></h2>
+      <p class="note intro">{c.ipfText}</p>
+      <div class="weights">
+        <div class="bar" aria-hidden="true">
+          {c.weights.map((w, i) => <span class={`w${i}`} style={`flex: ${w.value}`} />)}
+        </div>
+        <ul>
+          {c.weights.map((w, i) => (
+            <li>
+              <span class={`sw w${i}`} aria-hidden="true" />
+              {w.label} <strong>{w.value}%</strong>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p class="note">{c.ipfNote}</p>
+    </section>
+
+    <section class="container block screen" id="data" aria-labelledby="data-title">
+      <p class="eyebrow">{c.sections.data}</p>
+      <h2 id="data-title">{c.dataHeading} <em>{c.dataAccent}</em></h2>
+      <ul class="sources">
+        {c.sources.map((s) => (
+          <li>
+            <h3>{s.name}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="note">{c.dataNote}</p>
+      <p class="notice">{c.notice}</p>
+    </section>
+
+    <section class="container block run screen" id="run" aria-labelledby="run-title">
+      <div>
+        <p class="eyebrow">{c.sections.run}</p>
+        <h2 id="run-title">{c.runHeading} <em>{c.runAccent}</em></h2>
+        <p class="note">{c.runText}</p>
+      </div>
+      <div>
+        <pre set:text={commands} />
+        <p class="note">
+          <a href={`${project.repo}#readme`} target="_blank" rel="noopener noreferrer">{c.readme}</a>
+        </p>
+      </div>
+    </section>
+
+    {info && info.people.length > 0 && (
+      <section class="container block screen" id="people" aria-labelledby="people-title">
+        <p class="eyebrow">{c.sections.people}</p>
+        <h2 id="people-title">{c.peopleHeading}</h2>
+        <ProjectPeople people={info.people} />
+      </section>
+    )}
+
+    <SectionNav sections={sections} />
+  </div>
+</BaseLayout>
+
+<style>
+  /* paleta do painel do Convia (src/convia/web/dashboard.css), igual nos dois temas */
+  .convia {
+    --c-bg: #1f2023;
+    --c-surface: #282a2e;
+    --c-raised: #33353b;
+    --c-line: #4b4d53;
+    --c-ink: #f3f1ee;
+    --c-soft: #c9c7c4;
+    --c-accent: #ffad70;
+    --people-border: var(--c-line);
+    --nav-ink: var(--c-accent);
+    --nav-soft: var(--c-soft);
+    --nav-bg: var(--c-surface);
+    color: var(--c-ink);
+    background: var(--c-bg);
+  }
+  :global(html:has(.convia)) {
+    scrollbar-color: var(--c-line) transparent;
+  }
+  svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  em {
+    font-style: italic;
+    color: var(--c-accent);
+  }
+  .eyebrow {
+    margin: 0 0 0.9rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--c-soft);
+  }
+  h2 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.3rem;
+    font-weight: 400;
+  }
+  .block {
+    border-top: 1px solid var(--c-line);
+  }
+  .screen {
+    min-height: 100svh;
+    display: grid;
+    align-content: center;
+    padding-block: 4rem;
+  }
+  .convia > section:last-of-type {
+    min-height: calc(100svh - 6rem);
+  }
+  .note {
+    max-width: 44rem;
+    margin: 1.5rem 0 0;
+    color: var(--c-soft);
+    line-height: 1.7;
+  }
+  .note.intro {
+    margin: 0 0 2.25rem;
+  }
+  .note a {
+    color: var(--c-ink);
+    text-underline-offset: 0.2em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.3rem;
+    font-weight: 600;
+    color: #2a1a0c;
+    background: var(--c-accent);
+    border-radius: 0.5rem;
+    text-decoration: none;
+    transition: filter 200ms ease;
+  }
+  .cta:hover {
+    filter: brightness(1.08);
+  }
+  .secondary {
+    color: var(--c-ink);
+    text-decoration: none;
+    border-bottom: 1px solid rgb(243 241 238 / 0.35);
+    padding-bottom: 2px;
+  }
+  .secondary:hover {
+    border-color: var(--c-ink);
+  }
+
+  /* abertura */
+  .hero {
+    display: grid;
+    min-height: calc(100svh - 4.75rem);
+    padding-block: clamp(1.5rem, 3.5vw, 2.5rem);
+    background: radial-gradient(60rem 30rem at 85% 40%, rgb(255 173 112 / 0.12), transparent 70%);
+  }
+  .hero-grid {
+    align-self: center;
+    display: grid;
+    width: min(100% - 2 * var(--space), var(--max-w));
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.88rem;
+    color: var(--c-soft);
+    text-decoration: none;
+  }
+  .back:hover {
+    color: var(--c-ink);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 4.2rem);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .lead {
+    max-width: 36rem;
+    margin: 1.25rem 0 1.75rem;
+    font-size: clamp(1rem, 1.25vw, 1.1rem);
+    line-height: 1.6;
+    color: var(--c-soft);
+  }
+  .mascot {
+    width: 100%;
+    max-width: 22rem;
+    height: auto;
+    justify-self: center;
+    filter: drop-shadow(0 18px 40px rgb(255 173 112 / 0.25));
+    animation: nap 6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+  }
+  @keyframes nap {
+    50% {
+      transform: scale(1.02, 0.985);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mascot {
+      animation: none;
+    }
+  }
+
+  /* prints do painel */
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--c-line);
+    border-radius: 0.75rem;
+    box-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.6);
+  }
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .shots .shot {
+    margin-bottom: 1rem;
+    box-shadow: none;
+  }
+  .shots p,
+  .sources p {
+    margin: 0;
+    color: var(--c-soft);
+    line-height: 1.6;
+  }
+
+  /* IPF: uma barra dividida pelos pesos, nas cores do ranking do painel */
+  .weights {
+    max-width: 52rem;
+    padding: 1.75rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: 0.9rem;
+  }
+  .bar {
+    display: flex;
+    gap: 3px;
+    height: 1.1rem;
+    overflow: hidden;
+    border-radius: 999px;
+  }
+  .weights ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--c-soft);
+  }
+  .weights strong {
+    color: var(--c-ink);
+    font-weight: 600;
+  }
+  .sw {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.4rem;
+    border-radius: 2px;
+  }
+  .w0 {
+    background: #ffad70;
+  }
+  .w1 {
+    background: #9fd5a9;
+  }
+  .w2 {
+    background: #ff9a96;
+  }
+  .w3 {
+    background: #8fb8ff;
+  }
+  .w4 {
+    background: #c9a8f0;
+  }
+
+  /* fontes */
+  .sources {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sources li {
+    padding: 1.25rem 1.4rem;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-left: 3px solid var(--c-accent);
+    border-radius: 0.6rem;
+  }
+  .notice {
+    max-width: 52rem;
+    margin: 1.75rem 0 0;
+    padding: 1rem 1.25rem;
+    color: var(--c-soft);
+    line-height: 1.6;
+    background: var(--c-raised);
+    border-left: 3px solid var(--c-accent);
+    border-radius: 0.4rem;
+  }
+
+  /* rodar */
+  .run {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+  pre {
+    margin: 0;
+    padding: 1.25rem;
+    overflow-x: auto;
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 0.88rem;
+    line-height: 1.8;
+    color: var(--c-ink);
+    background: #161719;
+    border: 1px solid var(--c-line);
+    border-radius: 0.6rem;
+    scrollbar-width: thin;
+  }
+
+  @media (max-width: 900px) {
+    .shots {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 820px) {
+    .hero-grid,
+    .run {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mascot {
+      order: -1;
+      max-width: 11rem;
+    }
+  }
+</style>
