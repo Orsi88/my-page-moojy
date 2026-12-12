@@ -10,10 +10,11 @@ const lang = langOf(Astro.currentLocale);
 const t = ui(lang);
 const articles = (await publishedArticles(lang)).slice(0, 8);
 // Com menos de 3 artigos, um card "Em andamento" completa o carrossel, como nos projetos.
-// O mais novo fica no centro.
+// O carrossel começa no item do meio: a lista gira para o mais novo ficar lá.
 type Item = Version<Article> | { placeholder: true };
-const blank = { placeholder: true as const };
-const items: Item[] = articles.length >= 3 ? articles : articles.length > 1 ? [blank, ...articles] : [...articles, blank];
+const list: Item[] = articles.length >= 3 ? articles : [...articles, { placeholder: true as const }];
+const mid = Math.floor((list.length - 1) / 2);
+const items = [...list.slice(list.length - mid), ...list.slice(0, list.length - mid)];
 const isArticle = (i: Item): i is Version<Article> => !('placeholder' in i);
 ---
 
