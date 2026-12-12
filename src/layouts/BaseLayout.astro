@@ -5,6 +5,9 @@ import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource-variable/inter';
 import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import '../styles/moki-blocks.css';
+import MokiMermaid from '../components/MokiMermaid.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
@@ -47,6 +50,7 @@ const pageTitle = title ? `${title} — ${site.name}` : site.title;
       <slot />
     </main>
     <SiteFooter />
+    <MokiMermaid />
   </body>
 </html>
 

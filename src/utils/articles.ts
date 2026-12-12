@@ -2,9 +2,9 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type Article = CollectionEntry<'artigos'>;
 
-/** Artigos publicados (sem rascunhos), do mais recente ao mais antigo. */
+/** Artigos publicados, do mais recente ao mais antigo. Rascunhos só aparecem no `npm run dev`. */
 export async function publishedArticles() {
-  const all = await getCollection('artigos', ({ data }) => !data.draft);
+  const all = await getCollection('artigos', ({ data }) => import.meta.env.DEV || !data.draft);
   return all.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 

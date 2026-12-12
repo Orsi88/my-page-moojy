@@ -1,0 +1,34 @@
+<script>
+  // Diagramas Mermaid dos textos (src/markdown/moki-blocks.ts). O Mermaid só é baixado quando a
+  // página tem um diagrama, e cada diagrama é redesenhado ao trocar o tema claro/escuro.
+  const blocks = [...document.querySelectorAll<HTMLPreElement>('pre.moki-mermaid')];
+
+  if (blocks.length) {
+    const sources = blocks.map((pre) => pre.textContent ?? '');
+    const root = document.documentElement;
+    let count = 0;
+
+    const draw = async () => {
+      const { default: mermaid } = await import('mermaid');
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: root.dataset.theme === 'dark' ? 'dark' : 'default',
+        fontFamily: 'var(--font-sans)',
+      });
+      for (const [i, pre] of blocks.entries()) {
+        try {
+          const { svg } = await mermaid.render(`moki-mermaid-${count++}`, sources[i]);
+          pre.innerHTML = svg;
+          pre.classList.add('is-drawn');
+        } catch {
+          pre.textContent = sources[i]; // diagrama inválido: fica o código
+          pre.classList.remove('is-drawn');
+        }
+      }
+    };
+
+    draw();
+    new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+</script>

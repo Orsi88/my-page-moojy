@@ -1,5 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
+import { mokiBlocks } from './src/markdown/moki-blocks.ts';
 
 // Endereço principal: https://moojy.com.br (raiz do domínio).
 // O deploy do GitHub Pages publica uma cópia em https://orsi88.github.io/my-page-moojy/
@@ -14,4 +16,5 @@ export default defineConfig({
   site: env.SITE_URL ?? 'https://moojy.com.br',
   base: env.BASE_PATH ?? '/',
   devToolbar: { enabled: false },
+  markdown: { processor: satteri({ mdastPlugins: [mokiBlocks], features: { math: true } }) },
 });

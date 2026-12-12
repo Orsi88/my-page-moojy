@@ -19,7 +19,9 @@ interface Props {
   older?: Article;
 }
 const { entry, newer, older } = Astro.props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+// Menu lateral: títulos (##) e subtítulos (###) do artigo; só aparece com pelo menos dois.
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description}>
@@ -39,6 +41,19 @@ const { Content } = await render(entry);
       <h1>{entry.data.title}</h1>
       <p class="lead">{entry.data.description}</p>
     </header>
+
+    {toc.length >= 2 && (
+      <nav class="toc" aria-label="On this page">
+        <p class="toc-title">On this page</p>
+        <ol>
+          {toc.map((h) => (
+            <li class={`d${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )}
 
     <div class="prose">
       <Content />
@@ -65,16 +80,105 @@ const { Content } = await render(entry);
   </article>
 </BaseLayout>
 
+<script>
+  // Marca no menu lateral a seção que está sendo lida.
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('.toc a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]),
+  );
+  const heads = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => !!h);
+  if (heads.length) {
+    const update = () => {
+      const current = heads.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.3).pop() ?? heads[0];
+      links.forEach((a, id) => a.setAttribute('aria-current', String(id === current.id)));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+
 <style>
   .article {
-    --measure: 40rem;
+    --measure: 58rem; /* uma largura só: texto, blocos do Moki, imagens e vídeos */
     padding-block: clamp(3rem, 8vw, 5rem) clamp(4rem, 10vw, 7rem);
   }
   header,
   .prose,
-  .pager {
+  .pager,
+  .toc {
     max-width: var(--measure);
     margin-inline: auto;
+  }
+
+  /* Menu lateral (toc): no computador, fixo à direita do texto; em telas menores, antes do texto. */
+  .toc {
+    margin-bottom: 2.5rem;
+    font-size: 0.9rem;
+  }
+  .toc-title {
+    margin: 0 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+  .toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--border);
+  }
+  .toc li.d3 a {
+    padding-left: 1.75rem;
+    font-size: 0.85rem;
+  }
+  .toc a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 1rem;
+    margin-left: -1px;
+    border-left: 2px solid transparent;
+    line-height: 1.4;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 200ms ease, border-color 200ms ease;
+  }
+  .toc a:hover {
+    color: var(--text);
+  }
+  .toc a[aria-current='true'] {
+    color: var(--text);
+    border-left-color: var(--accent);
+  }
+  .prose :global(:is(h2, h3)) {
+    scroll-margin-top: 1.5rem;
+  }
+  @media (min-width: 75rem) {
+    .article {
+      --max-w: 78rem; /* cabe o texto (58rem) e o menu (14rem) */
+      display: grid;
+      grid-template-columns: minmax(0, var(--measure)) 14rem;
+      grid-template-areas: 'header .' 'prose toc' 'pager .';
+      column-gap: 3rem;
+      justify-content: center;
+    }
+    header { grid-area: header; }
+    .prose { grid-area: prose; }
+    .pager { grid-area: pager; }
+    .toc {
+      grid-area: toc;
+      align-self: start;
+      position: sticky;
+      top: 2rem;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+      margin: 0;
+    }
+  }
+  .prose :global(figure) {
+    margin-inline: 0; /* o navegador põe 40px dos lados; tudo segue a mesma largura */
+  }
+  .prose > :global(p:has(> img:only-child)) {
+    text-align: center; /* imagem menor que a largura fica centrada */
   }
   header {
     padding-bottom: 2.5rem;
@@ -138,16 +242,16 @@ const { Content } = await render(entry);
   .prose :global(pre),
   .prose :global(figure),
   .prose :global(table) {
-    margin: 0 0 1.5rem;
+    margin-block: 0 1.5rem;
   }
   .prose :global(h2) {
-    margin: 3rem 0 1rem;
+    margin-block: 3rem 1rem;
     font-size: 2rem;
     font-weight: 400;
     line-height: 1.15;
   }
   .prose :global(h3) {
-    margin: 2.25rem 0 0.75rem;
+    margin-block: 2.25rem 0.75rem;
     font-family: var(--font-sans);
     font-size: 1.15rem;
     font-weight: 600;
@@ -160,11 +264,11 @@ const { Content } = await render(entry);
   .prose :global(a:hover) {
     color: var(--accent);
   }
-  .prose :global(ul),
-  .prose :global(ol) {
+  /* listas do texto; as dos blocos do Moki (legenda, passos) têm classe e estilo próprios */
+  .prose :global(:is(ul, ol):not([class])) {
     padding-left: 1.25rem;
   }
-  .prose :global(li + li) {
+  .prose :global(:is(ul, ol):not([class]) > li + li) {
     margin-top: 0.4rem;
   }
   .prose :global(blockquote) {
@@ -183,6 +287,11 @@ const { Content } = await render(entry);
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 6px;
+  }
+  /* Blocos do Moki (moki-blocks.css): o cartão já tem respiro, o que vai dentro não. */
+  .prose :global(.moki-block > *) {
+    margin-block: 0; /* só vertical: a pizza se centra com margin-inline */
+    padding: 0;
   }
   .prose :global(pre) {
     padding: 1.25rem;
@@ -203,7 +312,7 @@ const { Content } = await render(entry);
     border-radius: var(--radius);
   }
   .prose :global(hr) {
-    margin: 3rem auto;
+    margin-block: 3rem;
     width: 4rem;
     border: 0;
     border-top: 1px solid var(--border);

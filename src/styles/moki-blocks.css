@@ -1,0 +1,252 @@
+/* Blocos do Moki dentro dos textos (src/markdown/moki-blocks.ts). Cores só pelos tokens. */
+
+.moki-block {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.moki-block figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+/* Mermaid: antes de desenhar é código; desenhado, é um SVG centrado que rola na horizontal se for largo. */
+.moki-mermaid {
+  font-size: 0.8125rem;
+  white-space: pre;
+}
+.moki-mermaid.is-drawn {
+  white-space: normal;
+  text-align: center;
+}
+.moki-mermaid.is-drawn svg {
+  max-width: none;
+  height: auto;
+}
+
+/* Fórmulas (KaTeX): cor do texto do tema; fórmula em bloco larga rola na horizontal. */
+:root {
+  --formula-error: #c62828;
+}
+:root[data-theme='dark'] {
+  --formula-error: #ff8a80;
+}
+.katex {
+  color: var(--text);
+  font-size: 1.1em;
+}
+.katex-display {
+  margin: 1.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25rem;
+}
+
+/* Vídeos: 16:9, cantos do site. */
+.moki-embed iframe,
+.moki-embed video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: #000;
+}
+
+.moki-block__pending {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.moki-block__error {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  color: var(--formula-error);
+}
+
+/* Gráficos (src/markdown/chart-svg.ts): a paleta do Moki, mais clara no tema escuro. */
+:root {
+  --chart-1: #4e79a7;
+  --chart-2: #f28e2b;
+  --chart-3: #59a14f;
+  --chart-4: #e15759;
+  --chart-5: #76b7b2;
+  --chart-6: #edc948;
+  --chart-7: #b07aa1;
+  --chart-8: #ff9da7;
+}
+:root[data-theme='dark'] {
+  --chart-1: #7aa6d6;
+  --chart-3: #7fc576;
+  --chart-4: #f07c7e;
+}
+.moki-chart figcaption {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text);
+}
+.chart-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.moki-chart .chart-svg.pie {
+  max-width: 280px;
+  margin-inline: auto;
+}
+.chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.chart-tick {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+.chart-value {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.chart-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+.chart-legend span {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+.moki-chart details {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+.moki-chart summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.moki-chart table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.moki-chart th,
+.moki-chart td {
+  padding: 0.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.moki-chart tbody th {
+  text-align: left;
+}
+
+/* KPI (```kpi): cartões em grade, como no Moki. */
+.md-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 0.75rem;
+}
+.md-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.md-kpi-label,
+.md-kpi-note {
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.md-kpi-value {
+  font-family: var(--font-serif);
+  font-size: 2.2rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+:root {
+  --tone-good: #2e7d32;
+  --tone-bad: #c62828;
+  --tone-warn: #b26a00;
+}
+:root[data-theme='dark'] {
+  --tone-good: #81c784;
+  --tone-bad: #ff8a80;
+  --tone-warn: #ffcc80;
+}
+.md-kpi-good .md-kpi-value {
+  color: var(--tone-good);
+}
+.md-kpi-bad .md-kpi-value {
+  color: var(--tone-bad);
+}
+.md-kpi-warn .md-kpi-value {
+  color: var(--tone-warn);
+}
+
+/* Passos (```steps): lista numerada com linha ligando os números. */
+.md-steps {
+  list-style: none;
+  counter-reset: md-step;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.md-steps > li {
+  counter-increment: md-step;
+  position: relative;
+  margin: 0;
+  padding-left: 2.6em;
+}
+.md-steps > li + li {
+  margin-top: 0.9em;
+}
+.md-steps > li::before {
+  content: counter(md-step);
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  width: 1.7em;
+  height: 1.7em;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 0.85em;
+  line-height: 1.6em;
+  text-align: center;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.md-steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 0.75em;
+  top: 1.75em;
+  bottom: -0.8em;
+  border-left: 1px solid var(--border);
+}
