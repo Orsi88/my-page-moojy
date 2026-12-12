@@ -72,6 +72,16 @@ const prefixed = LOCALES.filter((l) => l !== DEFAULT_LANG);
         document.documentElement.dataset.themePref = pref;
       })();
     </script>
+    <!-- "#projects" leva até a seção e sai do endereço: um link copiado ou recarregado abre no topo. -->
+    <script is:inline>
+      (() => {
+        const clean = () =>
+          location.hash === '#projects' &&
+          history.replaceState(history.state, '', location.pathname + location.search);
+        addEventListener('load', () => setTimeout(clean, 0));
+        addEventListener('hashchange', clean);
+      })();
+    </script>
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#main">
