@@ -6,10 +6,6 @@ lang: pt-br
 draft: false
 ---
 
-![Pintura de uma paisagem com montanhas, nuvens iluminadas e pessoas ao longe](./crosby-zero-defeitos-capa.jpg)
-
-_Foto de [Art Institute of Chicago](https://unsplash.com/photos/YETNqcAlzzk) na Unsplash._
-
 ...
 
 Em 1967, Guy Debord publicou A Sociedade do Espetáculo, um dos diagnósticos mais desconfortáveis da modernidade. Sua tese era relativamente simples: sociedades contemporâneas passaram progressivamente a substituir experiência concreta por representação mediada. A imagem deixa então de funcionar como descrição da realidade e assume lentamente o lugar da própria realidade que deveria representar.

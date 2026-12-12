@@ -9,6 +9,14 @@ import { ui } from '../i18n/ui';
 const lang = langOf(Astro.currentLocale);
 const t = ui(lang);
 const articles = (await publishedArticles(lang)).slice(0, 8);
+// Com poucos artigos, o carrossel não gira (nada se repete na tela) e um card "Em andamento"
+// completa a fileira, como nos projetos. O mais novo fica no centro.
+const LOOP_FROM = 5;
+const loop = articles.length >= LOOP_FROM;
+type Item = Version<Article> | { placeholder: true };
+const blank = { placeholder: true as const };
+const items: Item[] = loop ? articles : articles.length > 1 ? [blank, ...articles] : [...articles, blank];
+const isArticle = (i: Item): i is Version<Article> => !('placeholder' in i);
 ---
 
 <section class="teaser" aria-labelledby="articles-title">
@@ -23,13 +31,18 @@ const articles = (await publishedArticles(lang)).slice(0, 8);
   </div>
   {articles.length ? (
     <Carousel
-      items={articles}
+      items={items}
+      loop={loop}
       label={t.articles.title}
       size="sm"
-      keyOf={(a: Version<Article>) => a.slug}
-      nameOf={(a: Version<Article>) => a.entry.data.title}
+      keyOf={(a: Item) => (isArticle(a) ? a.slug : 'soon')}
+      nameOf={(a: Item) => (isArticle(a) ? a.entry.data.title : t.projects.inProgress)}
     >
-      {(a: Version<Article>, clone: boolean) => (
+      {(a: Item, clone: boolean) => !isArticle(a) ? (
+        <div class="blank" aria-label={t.projects.inProgress}>
+          <span>{t.projects.inProgress}</span>
+        </div>
+      ) : (
         <MiniCard
           href={link(lang, `/articles/${a.slug}/`)}
           eyebrow={`${formatDate(a.entry.data.date, lang, 'medium')} · ${t.minRead(readingTime(a.entry))}`}
@@ -51,6 +64,21 @@ const articles = (await publishedArticles(lang)).slice(0, 8);
 </section>
 
 <style>
+  /* card vazio que só completa o carrossel, igual ao "Em andamento" dos projetos */
+  .blank {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    min-height: 15rem;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .blank span {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
   .teaser {
     padding-bottom: clamp(4rem, 9vw, 6rem);
   }

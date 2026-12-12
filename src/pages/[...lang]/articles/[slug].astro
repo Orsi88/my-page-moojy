@@ -38,7 +38,7 @@ const textLang = written === lang ? undefined : HTML_LANG[written];
 ---
 
 <BaseLayout title={entry.data.title} description={entry.data.description}>
-  <article class="container article">
+  <article class:list={['container article', { 'has-toc': toc.length >= 2 }]}>
     <header>
       <a class="back" href={link(lang, '/articles/')}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -166,8 +166,14 @@ const textLang = written === lang ? undefined : HTML_LANG[written];
   .prose :global(:is(h2, h3)) {
     scroll-margin-top: 1.5rem;
   }
+  /* texto dos artigos sempre justificado, com hifenização no idioma do texto (lang na .prose) */
+  .prose :global(:is(p, :is(ul, ol):not([class]) > li)) {
+    text-align: justify;
+    hyphens: auto;
+  }
+  /* sem menu lateral, a coluna única fica centrada (margin-inline: auto acima) */
   @media (min-width: 75rem) {
-    .article {
+    .article.has-toc {
       --max-w: 78rem; /* cabe o texto (58rem) e o menu (14rem) */
       display: grid;
       grid-template-columns: minmax(0, var(--measure)) 14rem;
@@ -176,14 +182,12 @@ const textLang = written === lang ? undefined : HTML_LANG[written];
       justify-content: center;
     }
     /* margem automática num item do grid encolhe o item ao conteúdo; aqui ele ocupa a coluna */
-    header,
-    .prose,
-    .pager {
+    .has-toc :is(header, .prose, .pager) {
       margin-inline: 0;
     }
-    header { grid-area: header; }
-    .prose { grid-area: prose; }
-    .pager { grid-area: pager; }
+    .has-toc header { grid-area: header; }
+    .has-toc .prose { grid-area: prose; }
+    .has-toc .pager { grid-area: pager; }
     .toc {
       grid-area: toc;
       align-self: start;

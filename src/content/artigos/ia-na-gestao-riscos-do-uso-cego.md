@@ -6,10 +6,6 @@ lang: pt-br
 draft: false
 ---
 
-![Pintura de uma paisagem de outono com uma casa à beira de um lago](./ia-na-gestao-capa.jpg)
-
-_Foto de [Boston Public Library](https://unsplash.com/@bostonpubliclibrary) na Unsplash._
-
 A discussão sobre Inteligência Artificial na gestão costuma começar pela tecnologia. Esse é o primeiro erro.
 
 O problema não está na IA, mas no que acontece quando ela é aplicada sobre estruturas que já são, por natureza, desorganizadas.

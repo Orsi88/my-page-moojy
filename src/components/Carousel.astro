@@ -17,12 +17,13 @@ interface Props {
   keyOf: (item: any) => string;
   nameOf: (item: any) => string;
   previewOf?: (item: any) => string | undefined;
+  loop?: boolean; // false = sem cópias nas pontas (para poucos itens, que não se repetem na tela)
 }
-const { items, label, size = 'lg', keyOf, nameOf, previewOf } = Astro.props;
+const { items, label, size = 'lg', keyOf, nameOf, previewOf, loop = true } = Astro.props;
 const tc = ui(langOf(Astro.currentLocale)).carousel;
 
 // a lista aparece 3 vezes; só a do meio é "de verdade"
-const copies = items.length > 1 ? [0, 1, 2] : [1];
+const copies = loop && items.length > 1 ? [0, 1, 2] : [1];
 const slides: { key: string; name: string; preview?: string; clone: boolean; html: string }[] = [];
 for (const copy of copies) {
   for (const item of items) {
