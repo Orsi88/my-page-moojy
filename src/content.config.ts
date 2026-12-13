@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 // Arquivos que começam com "_" (como _modelo.md) são ignorados: servem de modelo.
@@ -31,8 +31,6 @@ const biblioteca = defineCollection({
     title: z.string(),
     description: z.string(),
     category: z.string(),
-    track: z.string().optional(),
-    trackStep: z.enum(["concepts", "tests", "deep"]).optional(),
     url: z.url().optional(),
     file: z.string().startsWith('/library/').optional(),
     date: z.coerce.date().optional(),
@@ -40,4 +38,53 @@ const biblioteca = defineCollection({
   }),
 });
 
-export const collections = { artigos, biblioteca };
+// Coleção "Desvendando o controle de acesso" (só pt-BR). Um .md por capítulo publicado ou em
+// andamento em src/content/colecao/v1/33-rbac.md; o sumário completo está em src/data/colecao.ts.
+// Como escrever: docs/colecao/guia-de-escrita.md.
+const capitulos = defineCollection({
+  loader: glob({ pattern: 'v[12]/[^_]*.md', base: './src/content/colecao', generateId: fileId }),
+  schema: z.object({
+    lang: z.literal('pt-br').default('pt-br'),
+    volume: z.enum(['v1', 'v2']),
+    numero: z.number().int().positive(),
+    title: z.string(),
+    subtitle: z.string(),
+    status: z.enum(['desenvolvimento', 'revisao', 'publicado']),
+    objetivos: z.array(z.string()).min(1),
+    prerequisitos: z.array(z.string()).default([]), // ids de capítulos: v1/25-direitos-permissoes-privilegios
+    referencias: z.array(z.string()).default([]), // ids de src/content/referencias.yaml
+    termos: z.array(z.string()).default([]), // ids de src/data/glossary.ts
+    labs: z.array(z.string()).default([]), // ids de src/data/labs/<id>.json
+    validadoEm: z.array(z.string()).default([]), // capítulos do outro volume
+    pendencias: z.array(z.string()).default([]),
+    historico: z.array(z.object({ data: z.coerce.date(), nota: z.string() })).default([]),
+  }),
+});
+
+// Bibliografia: cada obra uma vez, citada nos capítulos como [@id].
+const referencias = defineCollection({
+  loader: file('./src/content/referencias.yaml'),
+  schema: z.object({
+    titulo: z.string(),
+    autores: z.array(z.string()).min(1),
+    ano: z.number().int(),
+    tipo: z.enum(['livro', 'artigo', 'norma', 'especificacao', 'documentacao', 'tese', 'relatorio']),
+    classificacao: z.array(z.enum(['fundamental', 'complementar', 'especializada', 'contemporanea', 'norma', 'especificacao', 'documentacao-tecnica'])).min(1),
+    publicacao: z.string().optional(),
+    edicao: z.string().optional(),
+    doi: z.string().optional(),
+    isbn: z.string().optional(),
+    url: z.url().optional(),
+    acessoAberto: z.boolean().default(false),
+    descricao: z.string(),
+    relevancia: z.string(),
+    temas: z.array(z.string()).default([]),
+    prerequisitos: z.string().optional(),
+    trechos: z.array(z.object({ local: z.string(), sobre: z.string(), verificado: z.boolean() })).default([]),
+    verificacao: z.enum(['verificada', 'parcial', 'nao-verificada']),
+    verificadaEm: z.coerce.date().optional(),
+    notaVerificacao: z.string().optional(),
+  }),
+});
+
+export const collections = { artigos, biblioteca, capitulos, referencias };

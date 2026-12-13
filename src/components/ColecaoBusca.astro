@@ -1,0 +1,46 @@
+---
+// Busca da coleção com o Pagefind: o índice é gerado depois do build (npm run build); no npm run dev não existe.
+import { withBase } from '../utils/url';
+const bundle = withBase('/pagefind/');
+---
+
+<div class="busca" data-bundle={bundle}>
+  <div id="colecao-busca"></div>
+  <noscript>A busca precisa de JavaScript.</noscript>
+</div>
+
+<script>
+  const box = document.querySelector<HTMLElement>('.busca');
+  const bundle = box?.dataset.bundle ?? '/pagefind/';
+  const css = document.createElement('link');
+  css.rel = 'stylesheet';
+  css.href = `${bundle}pagefind-ui.css`;
+  document.head.append(css);
+  const script = document.createElement('script');
+  script.src = `${bundle}pagefind-ui.js`;
+  script.onload = () =>
+    // @ts-expect-error PagefindUI vem do script do Pagefind
+    new PagefindUI({
+      element: '#colecao-busca',
+      showSubResults: true,
+      showImages: false,
+      translations: { placeholder: 'Buscar na coleção: termo, sigla, modelo, autor, tecnologia' },
+    });
+  script.onerror = () => {
+    const el = document.getElementById('colecao-busca');
+    if (el) el.textContent = 'A busca fica disponível no site publicado.';
+  };
+  document.head.append(script);
+</script>
+
+<style>
+  .busca {
+    margin-block: 2rem 3rem;
+    --pagefind-ui-font: var(--font-sans);
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--surface);
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AvisoEnciclopedia from '../../../components/AvisoEnciclopedia.astro';
+import ColecaoBusca from '../../../components/ColecaoBusca.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { colecao } from '../../../data/colecao';
+import { items, url } from '../../../utils/colecao';
+import '../../../styles/colecao.css';
+
+const all = await items();
+const volumes = colecao.volumes.map((v) => {
+  const caps = all.filter((c) => c.volume === v.id);
+  return { ...v, total: caps.length, publicados: caps.filter((c) => c.estado === 'publicado').length };
+});
+---
+
+<BaseLayout title={colecao.titulo} description={colecao.proposito}>
+  <div class="container colecao">
+    <PageHeader eyebrow="Coleção" title={colecao.titulo} intro={colecao.proposito} />
+    <AvisoEnciclopedia />
+
+    <ColecaoBusca />
+
+    <section aria-labelledby="volumes">
+      <h2 id="volumes" class="rotulo">Volumes</h2>
+      <div class="volumes">
+        {volumes.map((v) => (
+          <a class="volume" href={url(`${v.id}/`)}>
+            <span class="vnum">Volume {v.numero}</span>
+            <span class="vtit">{v.titulo}</span>
+            <span class="vdesc">{v.descricao}</span>
+            <span class="vcont">{v.partes.length} partes · {v.publicados} de {v.total} capítulos publicados</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="como-ler">
+      <h2 id="como-ler" class="rotulo">Como ler</h2>
+      <ul class="como-ler">
+        <li>Os dois volumes são independentes. O Volume I explica o que é o controle de acesso e como funciona; o Volume II, como verificar se um sistema faz certo. Cada capítulo aponta onde o mesmo tema aparece no outro volume.</li>
+        <li>Os capítulos seguem uma ordem de pré-requisitos. Quando um conceito anterior é necessário, ele é relembrado no ponto de uso, com link para o capítulo de origem.</li>
+        <li>Cada exemplo diz o que é: conceitual, aplicado, contraexemplo, demonstração, simulação ou experimento. Um laboratório é uma simulação; um experimento foi executado numa ferramenta real, com a versão indicada.</li>
+        <li>As afirmações trazem a obra que as sustenta. Na bibliografia, cada obra mostra o que foi conferido nela.</li>
+        <li>Todos os exemplos acontecem na mesma organização fictícia, que cresce ao longo do Volume I e é validada no Volume II.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="consulta">
+      <h2 id="consulta" class="rotulo">Consulta</h2>
+      <div class="atalhos">
+        <a href={url('bibliografia/')}><strong>Bibliografia</strong><span>As obras citadas, com classificação e estado de verificação</span></a>
+        <a href={url('glossario/')}><strong>Glossário</strong><span>Termos e siglas dos dois volumes</span></a>
+        <a href={url('laboratorios/')}><strong>Laboratórios</strong><span>Os cenários interativos e os capítulos que os usam</span></a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

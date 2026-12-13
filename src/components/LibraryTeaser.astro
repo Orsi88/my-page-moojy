@@ -3,15 +3,15 @@
 import Carousel from './Carousel.astro';
 import LibraryPoster from './LibraryPoster.astro';
 import MiniCard from './MiniCard.astro';
-import { actionOf, encyclopediaPosters, isAccessGuide, libraryItems } from '../utils/library';
+import { actionOf, encyclopediaPosters, libraryItems } from '../utils/library';
 import { langOf, link } from '../i18n';
 import { ui } from '../i18n/ui';
 
 const lang = langOf(Astro.currentLocale);
 const t = ui(lang);
 const materials = await libraryItems(lang);
-const posters = encyclopediaPosters(lang, materials.some(({ entry }) => isAccessGuide(entry)));
-const items = materials.filter(({ entry }) => !isAccessGuide(entry)).map((item) => ({
+const posters = encyclopediaPosters(lang);
+const items = materials.map((item) => ({
   slug: item.slug,
   title: item.entry.data.title,
   description: item.entry.data.description,

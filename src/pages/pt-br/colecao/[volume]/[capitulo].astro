@@ -1,0 +1,118 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import GlossaryDialog from '../../../../components/GlossaryDialog.astro';
+import LongRead from '../../../../components/LongRead.astro';
+import { readingTime } from '../../../../utils/articles';
+import { shortAuthors } from '../../../../markdown/colecao';
+import { citedIds, items, url, visible, volumeOf, type Entry } from '../../../../utils/colecao';
+import { formatDate } from '../../../../i18n';
+import '../../../../styles/colecao.css';
+
+export async function getStaticPaths() {
+  const entries = (await getCollection('capitulos')).filter(visible);
+  return entries.map((entry) => {
+    const [volume, capitulo] = entry.id.split('/');
+    return { params: { volume, capitulo }, props: { entry } };
+  });
+}
+
+const { entry } = Astro.props as { entry: Entry };
+const d = entry.data;
+const v = volumeOf(d.volume);
+const all = await items();
+const caps = all.filter((c) => c.volume === d.volume);
+const here = caps.findIndex((c) => c.numero === d.numero);
+const parte = v.partes.find((p) => p.capitulos.some((c) => c.numero === d.numero))!;
+const linkOf = (c?: (typeof caps)[number]) => (c?.href ? { href: c.href, title: `${c.numero}. ${c.titulo}` } : undefined);
+const older = linkOf(caps.slice(0, here).reverse().find((c) => c.href));
+const newer = linkOf(caps.slice(here + 1).find((c) => c.href));
+
+// Capítulo referido pelo id (v1/25-direitos…): título e link quando publicado.
+const refChapter = (id: string) => {
+  const [vol, file] = id.split('/');
+  const n = Number(file?.split('-')[0]);
+  const c = all.find((x) => x.volume === vol && x.numero === n);
+  if (!c) throw new Error(`${entry.id}: capítulo "${id}" não existe no sumário`);
+  return { label: `Volume ${volumeOf(vol).numero}, capítulo ${c.numero}: ${c.titulo}`, href: c.href };
+};
+
+const refs = await getCollection('referencias');
+const cited = citedIds(entry).map((id) => {
+  const r = refs.find((x) => x.id === id);
+  if (!r) throw new Error(`${entry.id}: referência "${id}" não está em src/content/referencias.yaml`);
+  return r;
+});
+const VERIF = { verificada: 'Verificada', parcial: 'Verificação parcial', 'nao-verificada': 'Não verificada' };
+
+const { Content, headings } = await render(entry);
+---
+
+<BaseLayout title={`${d.numero}. ${d.title}`} description={d.subtitle}>
+  <LongRead
+    back={{ href: url(`${d.volume}/#cap-${d.numero}`), label: `Volume ${v.numero}: sumário`, title: v.titulo }}
+    eyebrow={`Volume ${v.numero} · Parte ${parte.numero} · Capítulo ${d.numero}`}
+    minutes={readingTime(entry)}
+    title={`${d.numero}. ${d.title}`}
+    lead={d.subtitle}
+    headings={headings}
+    pagerLabel={`Capítulos do Volume ${v.numero}`}
+    older={older}
+    newer={newer}
+  >
+    <div data-pagefind-body>
+      {d.status !== 'publicado' && <p class="aviso-estado">Rascunho: este capítulo está {d.status === 'revisao' ? 'em revisão' : 'em desenvolvimento'} e só aparece no ambiente local.</p>}
+
+      <section class="abertura">
+        <h2 class="rotulo-cap" data-pagefind-ignore>O que você vai aprender</h2>
+        <ul>{d.objetivos.map((o) => <li>{o}</li>)}</ul>
+        {d.prerequisitos.length > 0 && (
+          <p class="prereq">
+            <strong>Antes, convém ler:</strong>{' '}
+            {d.prerequisitos.map(refChapter).map((c, i) => (
+              <>{i > 0 && '; '}{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label} (planejado)</span>}</>
+            ))}
+          </p>
+        )}
+      </section>
+
+      <Content />
+
+      {cited.length > 0 && (
+        <section class="bibliografia-cap">
+          <h2 id="bibliografia">Bibliografia comentada</h2>
+          <ul>
+            {cited.map(({ id, data: r }) => (
+              <li id={`ref-${id}`}>
+                <p>
+                  <a href={url(`bibliografia/#${id}`)}>{shortAuthors(r.autores)} ({r.ano}).</a> <cite>{r.titulo}</cite>
+                  {r.publicacao && <>. {r.publicacao}</>}.
+                  <span class={`verif verif-${r.verificacao}`}>{VERIF[r.verificacao]}</span>
+                </p>
+                <p><strong>Por que ler.</strong> {r.relevancia}</p>
+                {r.trechos.filter((t) => t.verificado).map((t) => <p><strong>{t.local}:</strong> {t.sobre}</p>)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {d.validadoEm.length > 0 && (
+        <section>
+          <h2 id="veja-tambem-volume">No outro volume</h2>
+          <ul>
+            {d.validadoEm.map(refChapter).map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span>{c.label} (planejado)</span>}</li>)}
+          </ul>
+        </section>
+      )}
+
+      {d.historico.length > 0 && (
+        <section class="historico" data-pagefind-ignore>
+          <h2 id="historico">Histórico</h2>
+          <ul>{d.historico.map((h) => <li><time datetime={h.data.toISOString()}>{formatDate(h.data, 'pt-br', 'medium')}</time>: {h.nota}</li>)}</ul>
+        </section>
+      )}
+    </div>
+  </LongRead>
+  <GlossaryDialog href={url('glossario/')} lang="pt-br" />
+</BaseLayout>

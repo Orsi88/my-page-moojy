@@ -1,0 +1,336 @@
+/* Coleção "Desvendando o controle de acesso": páginas de coleção, volume, capítulo e consulta. */
+.colecao {
+  padding-block: 2rem clamp(4rem, 10vw, 7rem);
+}
+.colecao section {
+  margin-top: 3rem;
+}
+.rotulo {
+  margin: 0 0 1rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Volumes e atalhos */
+.volumes,
+.atalhos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+.volume,
+.atalhos a {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+.volume:hover,
+.atalhos a:hover {
+  border-color: var(--text-muted);
+}
+.vnum {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.vtit {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.1;
+}
+.vdesc,
+.atalhos span {
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+.vcont {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.como-ler {
+  line-height: 1.65;
+  padding-left: 1.2rem;
+}
+.como-ler li + li {
+  margin-top: 0.6rem;
+}
+
+/* Sumário do volume */
+.sumario h2 {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: 1.6rem;
+}
+.pnum {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.sumario > section > ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.cap {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  padding-block: 0.9rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 6rem;
+}
+.cap:target {
+  background: var(--surface);
+}
+.cnum {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.cbody {
+  display: grid;
+  gap: 0.2rem;
+}
+.cbody > a,
+.ctit {
+  font-weight: 600;
+}
+.estado-planejado .ctit {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.ementa {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.estado {
+  font-size: 0.72rem;
+  white-space: nowrap;
+  align-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+}
+.estado-publicado .estado {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+.estado-desenvolvimento .estado {
+  border-style: solid;
+}
+.secoes {
+  list-style: none;
+  padding: 0.5rem 0 0;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.secoes span {
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.4rem;
+}
+@media (max-width: 640px) {
+  .cap {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+  .estado {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
+/* Capítulo */
+.aviso-estado {
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--text-muted);
+  border-radius: var(--radius);
+}
+.abertura {
+  padding: 1rem 1.25rem;
+  margin-bottom: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.prose .abertura h2.rotulo-cap {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.prereq {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+.citacao {
+  font-style: normal;
+  font-size: 0.92em;
+  color: var(--text-muted);
+}
+.citacao a {
+  color: inherit;
+}
+.prose .legenda {
+  margin-top: -0.75rem;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+.prose .legenda strong {
+  color: var(--text);
+  font-style: normal;
+}
+/* Blocos tipados: a cor da borda diz o tipo. */
+.prose blockquote.bloco {
+  scroll-margin-top: 6rem;
+}
+.prose blockquote.bloco-contraexemplo,
+.prose blockquote.bloco-erro-comum,
+.prose blockquote.bloco-atencao {
+  border-left-color: #c0573e;
+}
+.prose blockquote.bloco-simulacao {
+  border-left-style: dashed;
+}
+.prose blockquote.bloco-experimento,
+.prose blockquote.bloco-evidencia-empirica {
+  border-left-color: #3f8f5f;
+}
+.prose blockquote.bloco-exercicio {
+  border-left-color: var(--accent);
+}
+.prose blockquote.bloco-exercicio details {
+  margin-top: 0.75rem;
+}
+.prose blockquote.bloco-exercicio summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.prose blockquote.bloco-sintese-da-colecao {
+  border-left-color: var(--accent);
+  border-left-style: double;
+  border-left-width: 4px;
+}
+.prose blockquote.bloco-relembrando,
+.prose blockquote.bloco-na-pratica,
+.prose blockquote.bloco-para-testar {
+  border-left-color: var(--text-muted);
+}
+.verif {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.5rem;
+  font-size: 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-style: normal;
+}
+.verif-verificada {
+  border-color: #3f8f5f;
+  color: #3f8f5f;
+}
+.verif-nao-verificada {
+  border-style: dashed;
+}
+
+/* Bibliografia */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: end;
+  margin-block: 2rem;
+}
+.filtros label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+}
+.filtros label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+}
+.filtros input[type='search'],
+.filtros select {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.75rem;
+  min-width: 14rem;
+}
+.refs,
+.labs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+.refs > li,
+.labs > li {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--border);
+  scroll-margin-top: 6rem;
+}
+.refs > li:target {
+  background: var(--surface);
+}
+.refs p,
+.labs p {
+  max-width: 48rem;
+  margin-block: 0.4rem;
+  line-height: 1.55;
+}
+.ref-cab cite {
+  font-style: italic;
+}
+.ref-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.ref-tags span:not(.verif) {
+  font-size: 0.72rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.ref-tags .verif {
+  margin-left: 0;
+}
+.ref-links {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+.nota-verif {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.vazio {
+  max-width: 40rem;
+  color: var(--text-muted);
+}

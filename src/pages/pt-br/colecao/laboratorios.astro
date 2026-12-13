@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { colecao } from '../../../data/colecao';
+import { items, url } from '../../../utils/colecao';
+import '../../../styles/colecao.css';
+
+// Cada laboratório é um arquivo em src/data/labs/<id>.json; os capítulos o declaram em `labs` e o mostram com ```lab @id.
+const files = import.meta.glob<{ title: string; variants: { label: string }[] }>('../../../data/labs/*.json', { eager: true, import: 'default' });
+const caps = (await items()).filter((c) => c.href && c.entry);
+const labs = Object.entries(files)
+  .map(([path, lab]) => {
+    const id = path.split('/').pop()!.replace(/\.json$/, '');
+    return { id, title: lab.title, variants: lab.variants.map((v) => v.label), caps: caps.filter((c) => c.entry!.data.labs.includes(id)) };
+  })
+  .filter((l) => l.caps.length > 0);
+---
+
+<BaseLayout title="Laboratórios" description="Os cenários interativos da coleção e os capítulos que os usam.">
+  <div class="container colecao">
+    <p><a href={url()}>&larr; {colecao.titulo}</a></p>
+    <PageHeader eyebrow={colecao.titulo} title="Laboratórios" intro="Simulações interativas dos modelos de acesso, sempre no cenário da organização dos exemplos. Cada laboratório é explicado no capítulo que o usa e termina com alterações para você testar." />
+    {labs.length === 0 ? (
+      <p class="vazio">Os laboratórios chegam junto com os capítulos. O primeiro conjunto acompanha a Parte VI do Volume I, sobre os modelos de controle de acesso.</p>
+    ) : (
+      <ul class="labs">
+        {labs.map((l) => (
+          <li id={l.id}>
+            <h2>{l.title}</h2>
+            {l.variants.length > 1 && <p>Variantes: {l.variants.join(' · ')}</p>}
+            <p>Em: {l.caps.map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</BaseLayout>

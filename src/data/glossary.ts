@@ -1,6 +1,8 @@
-export const glossaryTitle = { en: 'Technical dictionary', 'pt-br': 'Dicionário técnico', es: 'Diccionario técnico' };
+export const glossaryTitle = { en: 'Glossary', 'pt-br': 'Glossário', es: 'Glosario' };
 
-type TermRow = [id: string, term: string, aliases: string[], name: string, definition: string, example: string, source?: string];
+// Campos da coleção (opcionais): nome original, distinções de termos vizinhos e divergências entre autores.
+type Extra = { original?: string; distincoes?: string; divergencias?: string };
+type TermRow = [id: string, term: string, aliases: string[], name: string, definition: string, example: string, source?: string, extra?: Extra];
 const groups: { category: string; source: string; terms: TermRow[] }[] = [
   {"category":"Normas e referências","source":"https://www.rfc-editor.org/","terms":[["asvs","ASVS",[],"Padrão de verificação de segurança de aplicações","Catálogo de requisitos de segurança que pode ser usado para definir o que testar. A versão e a seção citadas fazem parte da referência.","O guia usa o capítulo de autorização da versão 5 para orientar o mapeamento de regras.","https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md"],["owasp","OWASP",[],"Open Worldwide Application Security Project","Organização que publica projetos e referências abertas sobre segurança de aplicações.","O OWASP API Security Top 10 organiza riscos como falhas de autorização por objeto e função.","https://api-security.owasp.org/editions/2023/en/0x11-t10/"],["nist","NIST",[],"National Institute of Standards and Technology","Instituto dos Estados Unidos que publica padrões e guias técnicos. O guia usa publicações específicas para identidade e acesso.","A SP 800-63B orienta a avaliação de mecanismos de autenticação.","https://pages.nist.gov/800-63-4/sp800-63b.html"],["rfc","RFC",["RFCs"],"Request for Comments","Documento numerado que registra especificações, orientações ou outros materiais técnicos sobre protocolos e internet. Consulte o número e a categoria do documento.","A RFC 9700 reúne práticas de segurança para OAuth 2.0.","https://www.rfc-editor.org/rfc/rfc9700.html"]]},
   {
@@ -123,7 +125,7 @@ const groups: { category: string; source: string; terms: TermRow[] }[] = [
 
 export const glossary = groups.map(({ category, source, terms }) => ({
   category,
-  terms: terms.map(([id, term, aliases, name, definition, example, entrySource]) => ({ id, term, aliases, name, definition, example, source: entrySource ?? source })),
+  terms: terms.map(([id, term, aliases, name, definition, example, entrySource, extra]) => ({ id, term, aliases, name, definition, example, source: entrySource ?? source, ...extra })),
 }));
 
 export const glossaryEntries = glossary.flatMap(({ terms }) => terms);

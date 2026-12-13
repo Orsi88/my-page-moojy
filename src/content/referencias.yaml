@@ -1,0 +1,19 @@
+# Bibliografia da coleção "Desvendando o controle de acesso".
+# Cada obra uma vez; os capítulos citam com [@id]. Campos e estados de verificação:
+# docs/colecao/guia-de-escrita.md, seção 7. Nunca atribua a uma obra o que não foi lido nela.
+
+- id: sandhu1996
+  titulo: Role-Based Access Control Models
+  autores: [Ravi S. Sandhu, Edward J. Coyne, Hal L. Feinstein, Charles E. Youman]
+  ano: 1996
+  tipo: artigo
+  classificacao: [fundamental]
+  publicacao: IEEE Computer
+  doi: 10.1109/2.485845
+  url: https://doi.org/10.1109/2.485845
+  acessoAberto: false
+  descricao: Artigo sobre modelos de controle de acesso baseado em papéis, pelo título; conteúdo a conferir.
+  relevancia: Referência indicada na especificação da coleção para a herança de papéis em RBAC.
+  temas: [rbac, hierarquia-de-papeis]
+  verificacao: nao-verificada
+  notaVerificacao: Cadastro a partir da especificação da coleção; obra ainda não conferida.

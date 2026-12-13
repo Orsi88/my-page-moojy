@@ -5,6 +5,7 @@
 import { renderBlock } from '@mooju/moki-render/blocks';
 import { errorsOf, validateLabBlock } from '@mooju/moki-render/lab';
 import katex from 'katex';
+import { readFileSync } from 'node:fs';
 import { defineMdastPlugin, markdownToHtml } from 'satteri';
 import { chartHtml } from './chart-svg';
 import type { Lang } from '../i18n';
@@ -51,10 +52,12 @@ const block = (lang: MokiBlock, source: string, t: Texts) => {
 
 // Laboratório: um modelo, ou o mesmo cenário em variantes (uma por metodologia), vai inteiro para a página e
 // MokiLab.astro monta o laboratório do Moki. Um modelo inválido falha aqui, no build, com o motivo.
+// ```lab com só `@id` usa o laboratório guardado em src/data/labs/<id>.json (o mesmo em vários capítulos).
 const labHtml = (source: string, t: Texts) => {
   let input: unknown;
+  const ref = source.trim().match(/^@([\w-]+)$/)?.[1];
   try {
-    input = JSON.parse(source);
+    input = JSON.parse(ref ? readFileSync(`src/data/labs/${ref}.json`, 'utf8') : source);
   } catch (e) {
     return figure('lab', `<p class="moki-block__error">${t.labError} ${escape((e as Error).message)}</p>`);
   }

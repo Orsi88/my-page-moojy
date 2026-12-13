@@ -29,22 +29,19 @@ export function actionOf({ entry, slug }: Version<LibraryItem>, lang: Lang): Lib
   return null;
 }
 
+// A coleção "Desvendando o controle de acesso" mora em /pt-br/colecao/ (só em português).
 export const accessEncyclopedia = {
   title: 'Desvendando o controle de acesso',
-  path: '/library/desvendando-controle-de-acesso/',
+  href: withBase('/pt-br/colecao/'),
   copy: {
-    en: { section: 'Encyclopedias', kind: 'Encyclopedia', action: 'Open encyclopedia', description: 'Authentication and authorization, from concepts to testing.' },
-    'pt-br': { section: 'Enciclopédias', kind: 'Enciclopédia', action: 'Abrir enciclopédia', description: 'Autenticação e autorização, dos conceitos à prática de testes.' },
-    es: { section: 'Enciclopedias', kind: 'Enciclopedia', action: 'Abrir enciclopedia', description: 'Autenticación y autorización, de los conceptos a las pruebas.' },
+    en: { section: 'Encyclopedias', action: 'Open the collection', description: 'Access control, from foundations to validation. In Brazilian Portuguese.' },
+    'pt-br': { section: 'Enciclopédias', action: 'Abrir a coleção', description: 'Controle de acesso, dos fundamentos à validação, em dois volumes.' },
+    es: { section: 'Enciclopedias', action: 'Abrir la colección', description: 'Control de acceso, de los fundamentos a la validación. En portugués de Brasil.' },
   },
 };
 
-export const isAccessGuide = (entry: LibraryItem) =>
-  entry.data.category === accessEncyclopedia.title;
-
-export function encyclopediaPosters(lang: Lang, hasAccessGuides: boolean) {
-  const copy = accessEncyclopedia.copy[lang];
-  const upcoming = {
+export function encyclopediaPosters(lang: Lang) {
+  const copy = accessEncyclopedia.copy[lang];  const upcoming = {
     en: [
       ['The whole system under test', 'Validate end-to-end workflows, integrations and business rules.'],
       ['The art of choosing what to test', 'Test design techniques with examples.'],
@@ -63,7 +60,7 @@ export function encyclopediaPosters(lang: Lang, hasAccessGuides: boolean) {
   }[lang];
   const soon = ui(lang).projects.comingSoon;
   return [
-    ...(hasAccessGuides ? [{ theme: 'access', title: accessEncyclopedia.title, description: copy.description, href: link(lang, accessEncyclopedia.path), label: copy.action }] : []),
+    { theme: 'access', title: accessEncyclopedia.title, description: copy.description, href: accessEncyclopedia.href, label: copy.action },
     ...['system', 'tests', 'components'].map((theme, index) => ({
       theme, title: upcoming[index][0], description: upcoming[index][1], href: undefined, label: soon,
     })),

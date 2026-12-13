@@ -1,0 +1,87 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { colecao } from '../../../data/colecao';
+import { citedIds, items, url } from '../../../utils/colecao';
+import '../../../styles/colecao.css';
+
+const refs = (await getCollection('referencias')).sort((a, b) => a.data.autores[0].localeCompare(b.data.autores[0], 'pt-BR') || a.data.ano - b.data.ano);
+const caps = (await items()).filter((c) => c.href && c.entry);
+const citing = (id: string) => caps.filter((c) => citedIds(c.entry!).includes(id));
+const TIPOS = { livro: 'Livro', artigo: 'Artigo', norma: 'Norma', especificacao: 'Especificação', documentacao: 'Documentação', tese: 'Tese', relatorio: 'Relatório' };
+const CLASSES = { fundamental: 'Fundamental', complementar: 'Complementar', especializada: 'Especializada', contemporanea: 'Pesquisa contemporânea', norma: 'Norma', especificacao: 'Especificação', 'documentacao-tecnica': 'Documentação técnica' };
+const VERIF = { verificada: 'Verificada', parcial: 'Verificação parcial', 'nao-verificada': 'Não verificada' };
+const usadas = Object.entries(CLASSES).filter(([k]) => refs.some((r) => r.data.classificacao.includes(k as never)));
+---
+
+<BaseLayout title="Bibliografia" description="As obras citadas na coleção, com classificação, relevância e estado de verificação.">
+  <div class="container colecao" data-pagefind-body>
+    <p data-pagefind-ignore><a href={url()}>&larr; {colecao.titulo}</a></p>
+    <PageHeader eyebrow={colecao.titulo} title="Bibliografia" intro="Cada obra aparece uma vez, com o motivo de lê-la e os capítulos que a citam. O estado de verificação diz o que foi conferido na edição indicada." />
+
+    <div class="filtros" data-pagefind-ignore>
+      <label>Buscar <input type="search" data-ref-busca placeholder="Autor, título, tema" /></label>
+      <label>Classificação
+        <select data-ref-classe>
+          <option value="">Todas</option>
+          {usadas.map(([k, v]) => <option value={k}>{v}</option>)}
+        </select>
+      </label>
+      <label><input type="checkbox" data-ref-aberto /> Só acesso aberto</label>
+    </div>
+
+    <ul class="refs">
+      {refs.map(({ id, data: r }) => (
+        <li id={id} data-classes={r.classificacao.join(' ')} data-aberto={String(r.acessoAberto)} data-busca={[r.titulo, ...r.autores, ...r.temas, r.publicacao].join(' ').toLowerCase()}>
+          <p class="ref-cab">
+            <span>{r.autores.join(', ')} ({r.ano}).</span> <cite>{r.titulo}</cite>{r.publicacao && <>. {r.publicacao}</>}{r.edicao && <>, {r.edicao}</>}.
+          </p>
+          <p class="ref-tags">
+            <span>{TIPOS[r.tipo]}</span>
+            {r.classificacao.map((c) => <span>{CLASSES[c]}</span>)}
+            {r.acessoAberto && <span>Acesso aberto</span>}
+            <span class={`verif verif-${r.verificacao}`}>{VERIF[r.verificacao]}</span>
+          </p>
+          <p>{r.descricao}</p>
+          <p><strong>Por que ler.</strong> {r.relevancia}</p>
+          {r.prerequisitos && <p><strong>Antes, convém saber.</strong> {r.prerequisitos}</p>}
+          {r.trechos.filter((t) => t.verificado).length > 0 && (
+            <ul>{r.trechos.filter((t) => t.verificado).map((t) => <li><strong>{t.local}:</strong> {t.sobre}</li>)}</ul>
+          )}
+          <p class="ref-links">
+            {r.doi && <a href={`https://doi.org/${r.doi}`}>DOI {r.doi}</a>}
+            {r.isbn && <span>ISBN {r.isbn}</span>}
+            {r.url && !r.doi && <a href={r.url}>Endereço oficial</a>}
+          </p>
+          {citing(id).length > 0 && (
+            <p><strong>Citada em:</strong> {citing(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>
+          )}
+          {r.notaVerificacao && <p class="nota-verif">{r.notaVerificacao}</p>}
+        </li>
+      ))}
+    </ul>
+    <p data-ref-vazio role="status" hidden>Nenhuma obra encontrada.</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const busca = document.querySelector<HTMLInputElement>('[data-ref-busca]');
+  const classe = document.querySelector<HTMLSelectElement>('[data-ref-classe]');
+  const aberto = document.querySelector<HTMLInputElement>('[data-ref-aberto]');
+  const vazio = document.querySelector<HTMLElement>('[data-ref-vazio]');
+  const refs = [...document.querySelectorAll<HTMLElement>('.refs > li')];
+  const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const filtrar = () => {
+    const q = norm(busca?.value ?? '');
+    for (const li of refs) {
+      li.hidden = !(
+        norm(li.dataset.busca ?? '').includes(q) &&
+        (!classe?.value || (li.dataset.classes ?? '').split(' ').includes(classe.value)) &&
+        (!aberto?.checked || li.dataset.aberto === 'true')
+      );
+    }
+    if (vazio) vazio.hidden = refs.some((li) => !li.hidden);
+  };
+  [busca, classe, aberto].forEach((el) => el?.addEventListener('input', filtrar));
+</script>

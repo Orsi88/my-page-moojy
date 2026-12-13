@@ -1,22 +1,20 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import { langOf, langParams, link } from '../../../i18n';
 import { glossary, glossaryTitle } from '../../../data/glossary';
+import { colecao } from '../../../data/colecao';
+import { items, url } from '../../../utils/colecao';
 
-export const getStaticPaths = langParams;
-const lang = langOf(Astro.currentLocale);
-const labels = {
-  en: { back: 'Library', notice: 'Entries are currently available in Brazilian Portuguese.', search: 'Search the dictionary', empty: 'No matching terms.', source: 'Source' },
-  'pt-br': { back: 'Biblioteca', notice: 'Consulte siglas e termos usados nos guias.', search: 'Buscar por termo, sigla ou assunto', empty: 'Nenhum termo encontrado.', source: 'Fonte' },
-  es: { back: 'Biblioteca', notice: 'Las entradas están disponibles en portugués de Brasil.', search: 'Buscar en el diccionario', empty: 'No se encontraron términos.', source: 'Fuente' },
-}[lang];
+const labels = { notice: 'Termos e siglas dos dois volumes, com os capítulos em que aparecem.', search: 'Buscar por termo, sigla ou assunto', empty: 'Nenhum termo encontrado.', source: 'Fonte' };
+// capítulos visíveis que declaram o termo no cabeçalho (termos: [...])
+const caps = (await items()).filter((c) => c.href && c.entry);
+const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.includes(id));
 ---
 
-<BaseLayout title={glossaryTitle[lang]} description={labels.notice}>
-  <div class="container glossary">
-    <a href={link(lang, '/library/')}>{labels.back}</a>
-    <PageHeader title={glossaryTitle[lang]} intro={labels.notice} eyebrow={labels.back} />
+<BaseLayout title={glossaryTitle['pt-br']} description={labels.notice}>
+  <div class="container glossary" data-pagefind-body>
+    <a href={url()} data-pagefind-ignore>&larr; {colecao.titulo}</a>
+    <PageHeader title={glossaryTitle['pt-br']} intro={labels.notice} eyebrow={colecao.titulo} />
     <div class="search">
       <label for="glossary-search">{labels.search}</label>
       <input id="glossary-search" type="search" />
@@ -26,12 +24,16 @@ const labels = {
       {glossary.map(({ category, terms }) => (
         <section data-glossary-group>
           <h2>{category}</h2>
-          {terms.map(({ id, term, aliases, name, definition, example, source }) => (
+          {terms.map(({ id, term, aliases, name, definition, example, source, original, distincoes, divergencias }) => (
             <article id={id} data-glossary-entry data-search={[category, term, name, ...aliases, definition, example].join(' ')}>
               <h3>{term}</h3>
               <p><strong>{name}</strong></p>
               <p>{definition}</p>
+              {original && <p><strong>Original.</strong> <i>{original}</i></p>}
               <p><strong>Exemplo.</strong> {example}</p>
+              {distincoes && <p><strong>Não confundir.</strong> {distincoes}</p>}
+              {divergencias && <p><strong>Divergências.</strong> {divergencias}</p>}
+              {chaptersOf(id).length > 0 && <p><strong>Capítulos:</strong> {chaptersOf(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>}
               <a href={source}>{labels.source}</a>
             </article>
           ))}
