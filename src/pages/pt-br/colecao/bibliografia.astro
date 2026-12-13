@@ -2,7 +2,6 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import { colecao } from '../../../data/colecao';
 import { citedIds, items, url } from '../../../utils/colecao';
 import '../../../styles/colecao.css';
 
@@ -17,8 +16,8 @@ const usadas = Object.entries(CLASSES).filter(([k]) => refs.some((r) => r.data.c
 
 <BaseLayout title="Bibliografia" description="As obras citadas na coleção, com classificação, relevância e estado de verificação.">
   <div class="container colecao" data-pagefind-body>
-    <p data-pagefind-ignore><a href={url()}>&larr; {colecao.titulo}</a></p>
-    <PageHeader eyebrow={colecao.titulo} title="Bibliografia" intro="Cada obra aparece uma vez, com o motivo de lê-la e os capítulos que a citam. O estado de verificação diz o que foi conferido na edição indicada." />
+    <p data-pagefind-ignore><a href={url()}>&larr; Coleção</a></p>
+    <PageHeader eyebrow="Coleção" title="Bibliografia" intro="Cada obra aparece uma vez, com o motivo de lê-la e os capítulos que a citam. O estado de verificação diz o que foi conferido na edição indicada." />
 
     <div class="filtros" data-pagefind-ignore>
       <label>Buscar <input type="search" data-ref-busca placeholder="Autor, título, tema" /></label>
@@ -55,7 +54,7 @@ const usadas = Object.entries(CLASSES).filter(([k]) => refs.some((r) => r.data.c
             {r.url && !r.doi && <a href={r.url}>Endereço oficial</a>}
           </p>
           {citing(id).length > 0 && (
-            <p><strong>Citada em:</strong> {citing(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>
+            <p><strong>Citada em:</strong> {citing(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>{c.colecao.titulo}, {c.rotulo} {c.titulo}</a></>)}</p>
           )}
           {r.notaVerificacao && <p class="nota-verif">{r.notaVerificacao}</p>}
         </li>

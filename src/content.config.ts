@@ -38,24 +38,24 @@ const biblioteca = defineCollection({
   }),
 });
 
-// Coleção "Desvendando o controle de acesso" (só pt-BR). Um .md por capítulo publicado ou em
-// andamento em src/content/colecao/v1/33-rbac.md; o sumário completo está em src/data/colecao.ts.
+// Enciclopédias da coleção (só pt-BR). Um .md por capítulo publicado ou em andamento, em
+// src/content/colecao/<enciclopédia>/v1/33-rbac.md; os sumários completos estão em src/data/colecao*.ts.
 // Como escrever: docs/colecao/guia-de-escrita.md.
 const capitulos = defineCollection({
-  loader: glob({ pattern: 'v[12]/[^_]*.md', base: './src/content/colecao', generateId: fileId }),
+  loader: glob({ pattern: '*/v[123]/[^_]*.md', base: './src/content/colecao', generateId: fileId }),
   schema: z.object({
     lang: z.literal('pt-br').default('pt-br'),
-    volume: z.enum(['v1', 'v2']),
+    volume: z.enum(['v1', 'v2', 'v3']),
     numero: z.number().int().positive(),
     title: z.string(),
     subtitle: z.string(),
     status: z.enum(['desenvolvimento', 'revisao', 'publicado']),
     objetivos: z.array(z.string()).min(1),
-    prerequisitos: z.array(z.string()).default([]), // ids de capítulos: v1/25-direitos-permissoes-privilegios
+    prerequisitos: z.array(z.string()).default([]), // ids de capítulos: controle-de-acesso/v1/25-direitos-permissoes-privilegios
     referencias: z.array(z.string()).default([]), // ids de src/content/referencias.yaml
     termos: z.array(z.string()).default([]), // ids de src/data/glossary.ts
     labs: z.array(z.string()).default([]), // ids de src/data/labs/<id>.json
-    validadoEm: z.array(z.string()).default([]), // capítulos do outro volume
+    validadoEm: z.array(z.string()).default([]), // capítulos de outro volume, no mesmo formato de id
     pendencias: z.array(z.string()).default([]),
     historico: z.array(z.object({ data: z.coerce.date(), nota: z.string() })).default([]),
   }),

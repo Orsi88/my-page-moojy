@@ -1,40 +1,44 @@
 ---
 import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import GlossaryDialog from '../../../../components/GlossaryDialog.astro';
-import LongRead from '../../../../components/LongRead.astro';
-import { readingTime } from '../../../../utils/articles';
-import { shortAuthors } from '../../../../markdown/colecao';
-import { citedIds, items, url, visible, volumeOf, type Entry } from '../../../../utils/colecao';
-import { formatDate } from '../../../../i18n';
-import '../../../../styles/colecao.css';
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import GlossaryDialog from '../../../../../components/GlossaryDialog.astro';
+import LongRead from '../../../../../components/LongRead.astro';
+import { readingTime } from '../../../../../utils/articles';
+import { shortAuthors } from '../../../../../markdown/colecao';
+import { citedIds, colecaoOf, items, url, visible, type Entry } from '../../../../../utils/colecao';
+import { formatDate } from '../../../../../i18n';
+import '../../../../../styles/colecao.css';
 
 export async function getStaticPaths() {
   const entries = (await getCollection('capitulos')).filter(visible);
   return entries.map((entry) => {
-    const [volume, capitulo] = entry.id.split('/');
-    return { params: { volume, capitulo }, props: { entry } };
+    const [colecao, volume, capitulo] = entry.id.split('/');
+    return { params: { colecao, volume, capitulo }, props: { entry } };
   });
 }
 
 const { entry } = Astro.props as { entry: Entry };
 const d = entry.data;
-const v = volumeOf(d.volume);
+const col = colecaoOf(entry.id.split('/')[0]);
+const v = col.volumes.find((x) => x.id === d.volume)!;
 const all = await items();
-const caps = all.filter((c) => c.volume === d.volume);
+const caps = all.filter((c) => c.volume === v);
 const here = caps.findIndex((c) => c.numero === d.numero);
+const it = caps[here];
 const parte = v.partes.find((p) => p.capitulos.some((c) => c.numero === d.numero))!;
-const linkOf = (c?: (typeof caps)[number]) => (c?.href ? { href: c.href, title: `${c.numero}. ${c.titulo}` } : undefined);
+const linkOf = (c?: (typeof caps)[number]) => (c?.href ? { href: c.href, title: `${c.rotulo} ${c.titulo}` } : undefined);
 const older = linkOf(caps.slice(0, here).reverse().find((c) => c.href));
 const newer = linkOf(caps.slice(here + 1).find((c) => c.href));
 
-// Capítulo referido pelo id (v1/25-direitos…): título e link quando publicado.
+// Capítulo referido pelo id (controle-de-acesso/v1/25-direitos…, ou v1/25-… na mesma enciclopédia).
 const refChapter = (id: string) => {
-  const [vol, file] = id.split('/');
+  const parts = id.split('/');
+  const [slug, vol, file] = parts.length === 3 ? parts : [col.slug, ...parts];
   const n = Number(file?.split('-')[0]);
-  const c = all.find((x) => x.volume === vol && x.numero === n);
+  const c = all.find((x) => x.colecao.slug === slug && x.volume.id === vol && x.numero === n);
   if (!c) throw new Error(`${entry.id}: capítulo "${id}" não existe no sumário`);
-  return { label: `Volume ${volumeOf(vol).numero}, capítulo ${c.numero}: ${c.titulo}`, href: c.href };
+  const onde = c.colecao === col ? '' : `${c.colecao.titulo}, `;
+  return { label: `${onde}${c.rotulo} ${c.titulo}`, href: c.href };
 };
 
 const refs = await getCollection('referencias');
@@ -48,12 +52,12 @@ const VERIF = { verificada: 'Verificada', parcial: 'Verificação parcial', 'nao
 const { Content, headings } = await render(entry);
 ---
 
-<BaseLayout title={`${d.numero}. ${d.title}`} description={d.subtitle}>
+<BaseLayout title={`${it.rotulo} ${d.title}`} description={d.subtitle}>
   <LongRead
-    back={{ href: url(`${d.volume}/#cap-${d.numero}`), label: `Volume ${v.numero}: sumário`, title: v.titulo }}
-    eyebrow={`Volume ${v.numero} · Parte ${parte.numero} · Capítulo ${d.numero}`}
+    back={{ href: url(`${col.slug}/${d.volume}/#cap-${d.numero}`), label: `Volume ${v.numero}: sumário`, title: v.titulo }}
+    eyebrow={`${col.titulo} · Volume ${v.numero} · Parte ${parte.numero} · Capítulo ${it.rotulo}`}
     minutes={readingTime(entry)}
-    title={`${d.numero}. ${d.title}`}
+    title={`${it.rotulo} ${d.title}`}
     lead={d.subtitle}
     headings={headings}
     pagerLabel={`Capítulos do Volume ${v.numero}`}

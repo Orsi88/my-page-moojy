@@ -1,19 +1,20 @@
 ---
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import PageHeader from '../../../../components/PageHeader.astro';
-import { colecao } from '../../../../data/colecao';
-import { ESTADOS, items, url } from '../../../../utils/colecao';
-import '../../../../styles/colecao.css';
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../../../components/PageHeader.astro';
+import { colecoes, ESTADOS, items, url, type Colecao } from '../../../../../utils/colecao';
+import type { Volume } from '../../../../../data/colecao';
+import '../../../../../styles/colecao.css';
 
-export const getStaticPaths = () => colecao.volumes.map((v) => ({ params: { volume: v.id }, props: { v } }));
-const { v } = Astro.props;
-const caps = (await items()).filter((c) => c.volume === v.id);
+export const getStaticPaths = () =>
+  colecoes.flatMap((col) => col.volumes.map((v) => ({ params: { colecao: col.slug, volume: v.id }, props: { col, v } })));
+const { col, v } = Astro.props as { col: Colecao; v: Volume };
+const caps = (await items()).filter((c) => c.volume === v);
 const publicados = caps.filter((c) => c.estado === 'publicado').length;
 ---
 
 <BaseLayout title={`Volume ${v.numero}: ${v.titulo}`} description={v.descricao}>
   <div class="container colecao">
-    <p><a href={url()}>&larr; {colecao.titulo}</a></p>
+    <p><a href={url(`${col.slug}/`)}>&larr; {col.titulo}</a></p>
     <PageHeader eyebrow={`Volume ${v.numero}`} title={v.titulo} intro={v.descricao} />
     <p class="vcont">{v.partes.length} partes · {caps.length} capítulos · {publicados} publicados</p>
 
@@ -26,7 +27,7 @@ const publicados = caps.filter((c) => c.estado === 'publicado').length;
               const it = caps.find((x) => x.numero === c.numero)!;
               return (
                 <li class={`cap estado-${it.estado}`} id={`cap-${c.numero}`}>
-                  <span class="cnum">{c.numero}</span>
+                  <span class="cnum">{it.rotulo}</span>
                   <span class="cbody">
                     {it.href ? <a href={it.href}>{c.titulo}</a> : <span class="ctit">{c.titulo}</span>}
                     <span class="ementa">{c.ementa}</span>

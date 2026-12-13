@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import { colecao } from '../../../data/colecao';
 import { items, url } from '../../../utils/colecao';
 import '../../../styles/colecao.css';
 
@@ -18,17 +17,17 @@ const labs = Object.entries(files)
 
 <BaseLayout title="Laboratórios" description="Os cenários interativos da coleção e os capítulos que os usam.">
   <div class="container colecao">
-    <p><a href={url()}>&larr; {colecao.titulo}</a></p>
-    <PageHeader eyebrow={colecao.titulo} title="Laboratórios" intro="Simulações interativas dos modelos de acesso, sempre no cenário da organização dos exemplos. Cada laboratório é explicado no capítulo que o usa e termina com alterações para você testar." />
+    <p><a href={url()}>&larr; Coleção</a></p>
+    <PageHeader eyebrow="Coleção" title="Laboratórios" intro="Simulações interativas das enciclopédias, sempre no cenário da Sunny, a organização dos exemplos. Cada laboratório é explicado no capítulo que o usa e termina com alterações para você testar." />
     {labs.length === 0 ? (
-      <p class="vazio">Os laboratórios chegam junto com os capítulos. O primeiro conjunto acompanha a Parte VI do Volume I, sobre os modelos de controle de acesso.</p>
+      <p class="vazio">Os laboratórios chegam junto com os capítulos. O primeiro conjunto acompanha a Parte VI do Volume I de Desvendando o controle de acesso, sobre os modelos de acesso.</p>
     ) : (
       <ul class="labs">
         {labs.map((l) => (
           <li id={l.id}>
             <h2>{l.title}</h2>
             {l.variants.length > 1 && <p>Variantes: {l.variants.join(' · ')}</p>}
-            <p>Em: {l.caps.map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>
+            <p>Em: {l.caps.map((c, i) => <>{i > 0 && ', '}<a href={c.href}>{c.colecao.titulo}, {c.rotulo} {c.titulo}</a></>)}</p>
           </li>
         ))}
       </ul>

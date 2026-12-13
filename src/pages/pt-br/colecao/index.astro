@@ -2,57 +2,178 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import AvisoEnciclopedia from '../../../components/AvisoEnciclopedia.astro';
 import ColecaoBusca from '../../../components/ColecaoBusca.astro';
+import LibraryPoster from '../../../components/LibraryPoster.astro';
 import PageHeader from '../../../components/PageHeader.astro';
-import { colecao } from '../../../data/colecao';
-import { items, url } from '../../../utils/colecao';
+import { colecoes, url } from '../../../utils/colecao';
 import '../../../styles/colecao.css';
 
-const all = await items();
-const volumes = colecao.volumes.map((v) => {
-  const caps = all.filter((c) => c.volume === v.id);
-  return { ...v, total: caps.length, publicados: caps.filter((c) => c.estado === 'publicado').length };
-});
+// cor de cada enciclopédia: a mesma tinta do pôster (LibraryPoster.astro)
+const INK: Record<string, string> = { access: '#ffd88a', system: '#a6e4c0', tests: '#e8bbff', components: '#ffb693', requirements: '#9cc8ff', process: '#8fe3e8', agents: '#ff9fc0' };
+const estante = colecoes.map((col) => ({
+  ...col,
+  ink: INK[col.tema] ?? '#ddd',
+}));
+const intro = 'Enciclopédias abertas sobre qualidade de software, escritas em sequência, com fontes, exemplos, laboratórios e exercícios.';
 ---
 
-<BaseLayout title={colecao.titulo} description={colecao.proposito}>
+<BaseLayout title="Enciclopédias da biblioteca" description={intro}>
   <div class="container colecao">
-    <PageHeader eyebrow="Coleção" title={colecao.titulo} intro={colecao.proposito} />
-    <AvisoEnciclopedia />
+    <PageHeader eyebrow="Coleção" title="Enciclopédias da biblioteca" intro={intro} />
 
-    <ColecaoBusca />
+    <div class="estante">
+      {estante.map((e) => (
+        <section class="enciclopedia" style={`--ink: ${e.ink}`} aria-labelledby={`e-${e.slug}`}>
+          <div class="capa">
+            <LibraryPoster theme={e.tema} title={e.titulo} description="" label="Abrir" href={url(`${e.slug}/`)} />
+          </div>
+          <div class="ficha">
+            <h2 id={`e-${e.slug}`}><a href={url(`${e.slug}/`)}>{e.titulo}</a></h2>
+            <p class="sub">{e.subtitulo}</p>
+            <ol class="lombadas" aria-label={`Volumes de ${e.titulo}`}>
+              {e.volumes.map((v) => (
+                <li>
+                  <a class="lombada" href={url(`${e.slug}/${v.id}/`)}>
+                    <span class="lnum">{v.numero}</span>
+                    <span class="ltit">{v.titulo}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ))}
+    </div>
 
-    <section aria-labelledby="volumes">
-      <h2 id="volumes" class="rotulo">Volumes</h2>
-      <div class="volumes">
-        {volumes.map((v) => (
-          <a class="volume" href={url(`${v.id}/`)}>
-            <span class="vnum">Volume {v.numero}</span>
-            <span class="vtit">{v.titulo}</span>
-            <span class="vdesc">{v.descricao}</span>
-            <span class="vcont">{v.partes.length} partes · {v.publicados} de {v.total} capítulos publicados</span>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section aria-labelledby="como-ler">
-      <h2 id="como-ler" class="rotulo">Como ler</h2>
-      <ul class="como-ler">
-        <li>Os dois volumes são independentes. O Volume I explica o que é o controle de acesso e como funciona; o Volume II, como verificar se um sistema faz certo. Cada capítulo aponta onde o mesmo tema aparece no outro volume.</li>
-        <li>Os capítulos seguem uma ordem de pré-requisitos. Quando um conceito anterior é necessário, ele é relembrado no ponto de uso, com link para o capítulo de origem.</li>
-        <li>Cada exemplo diz o que é: conceitual, aplicado, contraexemplo, demonstração, simulação ou experimento. Um laboratório é uma simulação; um experimento foi executado numa ferramenta real, com a versão indicada.</li>
-        <li>As afirmações trazem a obra que as sustenta. Na bibliografia, cada obra mostra o que foi conferido nela.</li>
-        <li>Todos os exemplos acontecem na mesma organização fictícia, que cresce ao longo do Volume I e é validada no Volume II.</li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="consulta">
-      <h2 id="consulta" class="rotulo">Consulta</h2>
-      <div class="atalhos">
-        <a href={url('bibliografia/')}><strong>Bibliografia</strong><span>As obras citadas, com classificação e estado de verificação</span></a>
-        <a href={url('glossario/')}><strong>Glossário</strong><span>Termos e siglas dos dois volumes</span></a>
-        <a href={url('laboratorios/')}><strong>Laboratórios</strong><span>Os cenários interativos e os capítulos que os usam</span></a>
-      </div>
-    </section>
+    <div class="rodape-colecao">
+      <ColecaoBusca />
+      <nav class="atalhos-discretos" aria-label="Consulta">
+        <a href={url('bibliografia/')}>Bibliografia</a>
+        <a href={url('glossario/')}>Glossário</a>
+        <a href={url('laboratorios/')}>Laboratórios</a>
+      </nav>
+      <AvisoEnciclopedia />
+    </div>
   </div>
 </BaseLayout>
+
+<style>
+  .estante {
+    display: grid;
+    gap: 3.5rem;
+    margin-block: 1rem 4rem;
+  }
+  .enciclopedia {
+    display: grid;
+    grid-template-columns: minmax(12rem, 17rem) 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  .capa :global(.poster) {
+    max-width: none;
+  }
+  .ficha h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1.05;
+  }
+  .ficha h2 a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ficha h2 a:hover {
+    color: var(--ink);
+  }
+  .sub {
+    margin: 0.75rem 0 1.75rem;
+    color: var(--text-muted);
+    font-size: 1.05rem;
+  }
+
+  /* cada volume é uma lombada de livro na cor da enciclopédia */
+  .lombadas {
+    display: flex;
+    gap: 0.6rem;
+    margin: 0;
+    padding: 0 0 0.6rem;
+    list-style: none;
+    border-bottom: 3px solid color-mix(in oklab, var(--ink) 35%, var(--border));
+  }
+  .lombada {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.7rem;
+    width: 5rem;
+    height: 17rem;
+    padding: 0.9rem 0 0.8rem;
+    overflow: hidden;
+    color: #fff9eb;
+    text-decoration: none;
+    border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(90deg, rgb(0 0 0 / 0.25), transparent 18%, transparent 82%, rgb(0 0 0 / 0.3)),
+      color-mix(in oklab, var(--ink) 40%, #141419);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 40%, transparent);
+    transition: transform 200ms ease;
+  }
+  .lombada::after {
+    content: '';
+    position: absolute;
+    inset: 2.6rem 0.5rem auto;
+    border-top: 1px solid color-mix(in oklab, var(--ink) 60%, transparent);
+    box-shadow: 0 3px 0 -2px color-mix(in oklab, var(--ink) 60%, transparent);
+  }
+  .lombada:hover,
+  .lombada:focus-visible {
+    transform: translateY(-0.6rem);
+  }
+  .lnum {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    color: var(--ink);
+    text-shadow: 0 1px 0 rgb(0 0 0 / 0.4);
+  }
+  .ltit {
+    flex: 1;
+    min-height: 0;
+    margin-top: 0.4rem;
+    writing-mode: vertical-rl;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    overflow: hidden;
+  }
+
+  .rodape-colecao {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+  .atalhos-discretos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .atalhos-discretos a {
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 40rem) {
+    .enciclopedia {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+    .capa {
+      max-width: 14rem;
+    }
+    .lombada {
+      height: 13rem;
+    }
+  }
+</style>

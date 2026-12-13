@@ -1,8 +1,9 @@
-// Sumário da coleção "Desvendando o controle de acesso", da especificação (gerado; edite aqui).
-// O estado de cada capítulo vem de src/content/colecao/: sem arquivo, planejado.
+// Sumário de "Desvendando o controle de acesso", da especificação (gerado; edite aqui).
+// O estado de cada capítulo vem de src/content/colecao/controle-de-acesso/: sem arquivo, planejado.
 export type Capitulo = { numero: number; titulo: string; ementa: string; secoes?: string[] };
 export type Parte = { numero: string; titulo: string; capitulos: Capitulo[] };
-export type Volume = { id: 'v1' | 'v2'; numero: string; titulo: string; descricao: string; partes: Parte[] };
+export type Volume = { id: 'v1' | 'v2' | 'v3'; numero: string; titulo: string; descricao: string; partes: Parte[] };
+export type Colecao = { slug: string; titulo: string; subtitulo: string; tema: string; proposito: string; comoLer: string[]; volumes: Volume[] };
 
 const volumes: Volume[] = [
   {
@@ -1208,9 +1209,19 @@ const volumes: Volume[] = [
 volumes[0].descricao = 'O que é o controle de acesso, como funciona e por que é assim: identidade, autenticação, autorização, modelos, estruturas, arquitetura, riscos e governança.';
 volumes[1].descricao = 'Como saber se um sistema controla o acesso corretamente: análise, modelagem, derivação de cenários, execução, automação, cobertura e evidências.';
 
-export const colecao = {
+export const controleDeAcesso: Colecao = {
+  slug: 'controle-de-acesso',
   titulo: 'Desvendando o controle de acesso',
+  subtitulo: 'Autenticação, autorização, permissões e auditoria, e como testar quem pode fazer o quê.',
+  tema: 'access', // arte do pôster em src/components/LibraryPoster.astro
   proposito:
     'Sistematizar o conhecimento científico e técnico sobre controle de acesso numa sequência progressiva, acessível e fundamentada. A contribuição desta coleção está na organização, na explicação, nos exemplos, nas demonstrações, nos exercícios e nos métodos de validação.',
+  comoLer: [
+    'Os dois volumes são independentes. O Volume I explica o que é o controle de acesso e como funciona; o Volume II, como verificar se um sistema faz certo. Cada capítulo aponta onde o mesmo tema aparece no outro volume.',
+    'Os capítulos seguem uma ordem de pré-requisitos. Quando um conceito anterior é necessário, ele é relembrado no ponto de uso, com link para o capítulo de origem.',
+    'Cada exemplo diz o que é: conceitual, aplicado, contraexemplo, demonstração, simulação ou experimento. Um laboratório é uma simulação; um experimento foi executado numa ferramenta real, com a versão indicada.',
+    'As afirmações trazem a obra que as sustenta. Na bibliografia, cada obra mostra o que foi conferido nela.',
+    'Todos os exemplos acontecem na Sunny, uma organização fictícia que cresce ao longo do Volume I e é validada no Volume II.',
+  ],
   volumes,
 };

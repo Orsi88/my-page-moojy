@@ -111,10 +111,11 @@ flowchart LR
 
 | Elemento | Identificador | Exemplo | Endereço |
 |---|---|---|---|
-| Volume | `v1`, `v2` | `v1` | `/pt-br/colecao/v1/` |
-| Capítulo | número no volume + slug | `V1·33` | `/pt-br/colecao/v1/33-rbac/` |
-| Seção | capítulo.seção | `V1·33.4` | `.../33-rbac/#33.4` |
-| Subseção | capítulo.seção.subseção | `V1·33.4.2` | `.../33-rbac/#33.4.2` |
+| Enciclopédia | slug | `controle-de-acesso` | `/pt-br/colecao/controle-de-acesso/` |
+| Volume | `v1`, `v2`, `v3` | `v1` | `/pt-br/colecao/controle-de-acesso/v1/` |
+| Capítulo | número no volume + slug; aparece como volume em romano e número com dois dígitos | `I.33` | `/pt-br/colecao/controle-de-acesso/v1/33-rbac/` |
+| Seção | capítulo.seção | `I.33.4` | `.../33-rbac/#33.4` |
+| Subseção | capítulo.seção.subseção | `I.33.4.2` | `.../33-rbac/#33.4.2` |
 | Figura, tabela | tipo + capítulo.ordem | Figura 33.2 | `.../33-rbac/#figura-33.2` |
 | Exemplo, exercício | tipo + capítulo.ordem | Exercício 33.4 | `.../33-rbac/#exercicio-33.4` |
 | Referência | autor + ano (+ letra) | `sandhu1996` | `/pt-br/colecao/bibliografia/#sandhu1996` |
@@ -123,6 +124,8 @@ flowchart LR
 
 **Regras:**
 - o slug do capítulo é definido na primeira publicação e nunca muda; renomear o título não renomeia o arquivo;
+- todas as enciclopédias usam a mesma numeração (`I.07`, `II.37`); o site gera o rótulo a partir do volume e do número;
+- pré-requisitos e remissões citam o capítulo pelo id: `v1/25-direitos-permissoes-privilegios` na mesma enciclopédia, ou `controle-de-acesso/v1/25-…` em outra;
 - seções numeradas no título (`## 33.4 Hierarquias de papéis`), para que o número seja visível e citável;
 - a numeração de figuras, tabelas, exemplos e exercícios é gerada pelo site na ordem em que aparecem; não numere à mão.
 
@@ -130,8 +133,9 @@ flowchart LR
 
 | O quê | Onde |
 |---|---|
-| Sumário completo (volumes, partes, capítulos, ementas) | `src/data/colecao.ts` |
-| Capítulo | `src/content/colecao/v1/33-rbac.md` |
+| Lista das enciclopédias | `src/utils/colecao.ts` (`colecoes`) |
+| Sumário completo (volumes, partes, capítulos, ementas) | `src/data/colecao.ts` (controle de acesso), `src/data/colecao-componentes.ts` (componentes); uma enciclopédia nova ganha o seu arquivo |
+| Capítulo | `src/content/colecao/<enciclopédia>/v1/33-rbac.md` |
 | Bibliografia | `src/content/referencias.yaml` |
 | Glossário | `src/data/glossary.ts` |
 | Laboratório | `src/data/labs/<id>.json` |
@@ -450,6 +454,8 @@ Agora mexa você: 3 a 6 alterações sugeridas, cada uma com o resultado esperad
 - **Verificado.** Toda afirmação do texto sobre o laboratório, inclusive cada linha de "Agora mexa você", foi conferida no motor do laboratório antes de publicar.
 - **Rotulado como simulação** (seção 8).
 - **Reutilizável.** Um laboratório é um arquivo em `src/data/labs/`, chamado pelo id; o texto em volta é que muda de capítulo para capítulo.
+
+> **Ferramenta de apoio:** quando um exercício ou laboratório pede uma massa de dados (documentos, valores, datas, arquivos, casos de borda), o texto pode indicar o [Toki](https://toki.observer/) para gerá-la. O Toki é só uma ferramenta de apoio: ele não define o que o capítulo cobre, e a citação fica numa linha, sem virar propaganda.
 
 ---
 

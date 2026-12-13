@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import AvisoEnciclopedia from '../../../../components/AvisoEnciclopedia.astro';
+import PageHeader from '../../../../components/PageHeader.astro';
+import { colecoes, items, url, type Colecao } from '../../../../utils/colecao';
+import '../../../../styles/colecao.css';
+
+export const getStaticPaths = () => colecoes.map((col) => ({ params: { colecao: col.slug }, props: { col } }));
+const { col } = Astro.props as { col: Colecao };
+const all = (await items()).filter((c) => c.colecao === col);
+const volumes = col.volumes.map((v) => {
+  const caps = all.filter((c) => c.volume === v);
+  return { ...v, total: caps.length, publicados: caps.filter((c) => c.estado === 'publicado').length };
+});
+---
+
+<BaseLayout title={col.titulo} description={col.proposito}>
+  <div class="container colecao">
+    <p><a href={url()}>&larr; Coleção</a></p>
+    <PageHeader eyebrow="Enciclopédia" title={col.titulo} intro={col.proposito} />
+    <AvisoEnciclopedia />
+
+    <section aria-labelledby="volumes">
+      <h2 id="volumes" class="rotulo">Volumes</h2>
+      <div class="volumes">
+        {volumes.map((v) => (
+          <a class="volume" href={url(`${col.slug}/${v.id}/`)}>
+            <span class="vnum">Volume {v.numero}</span>
+            <span class="vtit">{v.titulo}</span>
+            <span class="vdesc">{v.descricao}</span>
+            <span class="vcont">{v.partes.length} partes · {v.publicados} de {v.total} capítulos publicados</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="como-ler">
+      <h2 id="como-ler" class="rotulo">Como ler</h2>
+      <ul class="como-ler">{col.comoLer.map((t) => <li>{t}</li>)}</ul>
+    </section>
+  </div>
+</BaseLayout>

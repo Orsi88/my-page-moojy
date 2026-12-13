@@ -20,6 +20,8 @@ const redirects = Object.fromEntries(
     [`${p}/library/dicionario`, '/pt-br/colecao/glossario/'],
   ]),
 );
+// O controle de acesso morava direto em /pt-br/colecao/ antes de a coleção ter várias enciclopédias.
+for (const v of ['v1', 'v2']) redirects[`/pt-br/colecao/${v}`] = `/pt-br/colecao/controle-de-acesso/${v}/`;
 // https://astro.build/config
 export default defineConfig({
   site: env.SITE_URL ?? 'https://moojy.com.br',

@@ -29,10 +29,10 @@ export function actionOf({ entry, slug }: Version<LibraryItem>, lang: Lang): Lib
   return null;
 }
 
-// A coleção "Desvendando o controle de acesso" mora em /pt-br/colecao/ (só em português).
+// As enciclopédias moram em /pt-br/colecao/<enciclopédia>/ (só em português).
 export const accessEncyclopedia = {
   title: 'Desvendando o controle de acesso',
-  href: withBase('/pt-br/colecao/'),
+  href: withBase('/pt-br/colecao/controle-de-acesso/'),
   copy: {
     en: { section: 'Encyclopedias', action: 'Open the collection', description: 'Authentication, authorization, permissions and auditing, and how to test who can do what. In Brazilian Portuguese.' },
     'pt-br': { section: 'Enciclopédias', action: 'Abrir a coleção', description: 'Autenticação, autorização, permissões e auditoria, e como testar quem pode fazer o quê.' },
@@ -48,7 +48,7 @@ const upcoming: Record<Lang, [string, string, string][]> = {
     ['agents', 'The craft of agents', 'How to write skills, define each agent’s role and organize operations with stages, reviews and failure handling.'],
     ['system', 'Validating end to end', 'How to validate end-to-end flows in finance, e-commerce and regulated industries, with a computerized system validation track.'],
     ['tests', 'The art of deriving tests', 'How to choose and combine scenarios with boundary values, decision tables, state transitions and other techniques.'],
-    ['components', 'Anatomy of components', 'When to use each component, from a simple field to a full flow: states, interactions, messages and accessibility.'],
+    ['components', 'Anatomy of components', 'When to use each component, from a simple field to a full flow: states, interactions, messages and accessibility. In Brazilian Portuguese.'],
   ],
   'pt-br': [
     ['requirements', 'Por dentro dos requisitos', 'Como revisar histórias, especificações, regras de negócio e critérios de aceite antes de o código existir.'],
@@ -64,15 +64,21 @@ const upcoming: Record<Lang, [string, string, string][]> = {
     ['agents', 'El oficio de los agentes', 'Cómo escribir skills, definir el rol de cada agente y organizar operaciones con etapas, revisiones y manejo de fallas.'],
     ['system', 'Validando de extremo a extremo', 'Cómo validar flujos de extremo a extremo en finanzas, comercio electrónico y sectores regulados, con una línea de validación de sistemas computarizados.'],
     ['tests', 'El arte de derivar pruebas', 'Cómo elegir y combinar escenarios con valores límite, tablas de decisión, transición de estados y otras técnicas.'],
-    ['components', 'Anatomía de los componentes', 'Cuándo usar cada componente, del campo simple al flujo completo: estados, interacciones, mensajes y accesibilidad.'],
+    ['components', 'Anatomía de los componentes', 'Cuándo usar cada componente, del campo simple al flujo completo: estados, interacciones, mensajes y accesibilidad. En portugués de Brasil.'],
   ],
 };
+
+// Enciclopédias da série que já têm sumário publicado, pelo tema do pôster.
+const open: Record<string, string> = { components: '/pt-br/colecao/anatomia-dos-componentes/' };
 
 export function encyclopediaPosters(lang: Lang) {
   const copy = accessEncyclopedia.copy[lang];
   const soon = ui(lang).projects.comingSoon;
   return [
     { theme: 'access', title: accessEncyclopedia.title, description: copy.description, href: accessEncyclopedia.href, label: copy.action },
-    ...upcoming[lang].map(([theme, title, description]) => ({ theme, title, description, href: undefined, label: soon })),
+    ...upcoming[lang].map(([theme, title, description]) => {
+      const href = open[theme];
+      return { theme, title, description, href: href && withBase(href), label: href ? copy.action : soon };
+    }),
   ];
 }

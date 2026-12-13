@@ -2,10 +2,9 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import { glossary, glossaryTitle } from '../../../data/glossary';
-import { colecao } from '../../../data/colecao';
 import { items, url } from '../../../utils/colecao';
 
-const labels = { notice: 'Termos e siglas dos dois volumes, com os capítulos em que aparecem.', search: 'Buscar por termo, sigla ou assunto', empty: 'Nenhum termo encontrado.', source: 'Fonte' };
+const labels = { notice: 'Termos e siglas de todas as enciclopédias, com os capítulos em que aparecem.', search: 'Buscar por termo, sigla ou assunto', empty: 'Nenhum termo encontrado.', source: 'Fonte' };
 // capítulos visíveis que declaram o termo no cabeçalho (termos: [...])
 const caps = (await items()).filter((c) => c.href && c.entry);
 const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.includes(id));
@@ -13,8 +12,8 @@ const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.inclu
 
 <BaseLayout title={glossaryTitle['pt-br']} description={labels.notice}>
   <div class="container glossary" data-pagefind-body>
-    <a href={url()} data-pagefind-ignore>&larr; {colecao.titulo}</a>
-    <PageHeader title={glossaryTitle['pt-br']} intro={labels.notice} eyebrow={colecao.titulo} />
+    <a href={url()} data-pagefind-ignore>&larr; Coleção</a>
+    <PageHeader title={glossaryTitle['pt-br']} intro={labels.notice} eyebrow="Coleção" />
     <div class="search">
       <label for="glossary-search">{labels.search}</label>
       <input id="glossary-search" type="search" />
@@ -33,7 +32,7 @@ const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.inclu
               <p><strong>Exemplo.</strong> {example}</p>
               {distincoes && <p><strong>Não confundir.</strong> {distincoes}</p>}
               {divergencias && <p><strong>Divergências.</strong> {divergencias}</p>}
-              {chaptersOf(id).length > 0 && <p><strong>Capítulos:</strong> {chaptersOf(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>V{c.volume.slice(1)}·{c.numero} {c.titulo}</a></>)}</p>}
+              {chaptersOf(id).length > 0 && <p><strong>Capítulos:</strong> {chaptersOf(id).map((c, i) => <>{i > 0 && ', '}<a href={c.href}>{c.colecao.titulo}, {c.rotulo} {c.titulo}</a></>)}</p>}
               <a href={source}>{labels.source}</a>
             </article>
           ))}
