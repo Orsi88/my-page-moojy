@@ -32,7 +32,7 @@ const biblioteca = defineCollection({
     description: z.string(),
     category: z.string(),
     track: z.string().optional(),
-    trackStep: z.enum(["concepts", "tests"]).optional(),
+    trackStep: z.enum(["concepts", "tests", "deep"]).optional(),
     url: z.url().optional(),
     file: z.string().startsWith('/library/').optional(),
     date: z.coerce.date().optional(),

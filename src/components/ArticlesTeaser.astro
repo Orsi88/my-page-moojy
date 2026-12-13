@@ -44,7 +44,8 @@ const isArticle = (i: Item): i is Version<Article> => !('placeholder' in i);
         <MiniCard
           newspaper
           href={link(lang, `/articles/${a.slug}/`)}
-          eyebrow={`${formatDate(a.entry.data.date, lang, 'medium')} · ${t.minRead(readingTime(a.entry))}`}
+          eyebrow={formatDate(a.entry.data.date, lang, 'medium')}
+          meta={t.minRead(readingTime(a.entry))}
           title={a.entry.data.title}
           text={a.entry.data.description}
           action={t.read}

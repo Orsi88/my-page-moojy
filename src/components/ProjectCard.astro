@@ -101,15 +101,22 @@ const action = t.viewDetails;
   }
   .preview {
     aspect-ratio: 21 / 8; /* formato panorâmico; dimensões fixas evitam CLS (CA-12) */
+    position: relative;
     display: grid;
     place-items: center;
+    /* sem overflow: hidden, a imagem (640×400) esticava a caixa antes de carregar: o card
+       vinha alto e só voltava ao normal recarregando */
+    overflow: hidden;
     background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
   .preview img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top;
   }
   /* sem print ainda: o nome em serifa, bem discreto */
   .placeholder {

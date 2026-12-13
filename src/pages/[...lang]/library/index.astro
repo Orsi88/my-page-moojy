@@ -23,9 +23,9 @@ const groups = [...new Set(items.map((v) => v.entry.data.category))]
   .map((category) => ({ category, items: items.filter((v) => v.entry.data.category === category) }));
 
 const trackSteps = {
-  en: { concepts: 'Concepts', tests: 'Testing' },
-  'pt-br': { concepts: 'Conceitos', tests: 'Testes' },
-  es: { concepts: 'Conceptos', tests: 'Pruebas' },
+  en: { concepts: 'Concepts', tests: 'Testing', deep: 'Deep dive' },
+  'pt-br': { concepts: 'Conceitos', tests: 'Testes', deep: 'Aprofundamento' },
+  es: { concepts: 'Conceptos', tests: 'Pruebas', deep: 'Profundización' },
 }[lang];
 
 const slug = (s: string) =>

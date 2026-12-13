@@ -1,4 +1,8 @@
 ---
+// Pôster de cinema de uma enciclopédia da biblioteca: retrato 2:3, uma cena ilustrada ocupando
+// o pôster inteiro, título por cima, sinopse como bloco de créditos e a "estreia" no pé.
+import { langOf } from '../i18n';
+
 interface Props {
   theme: string;
   title: string;
@@ -9,105 +13,238 @@ interface Props {
 }
 const { theme, title, description, label, href, clone } = Astro.props;
 const Tag = href ? 'a' : 'div';
+const presents = { en: 'Moojy presents', 'pt-br': 'Moojy apresenta', es: 'Moojy presenta' }[langOf(Astro.currentLocale)];
+// ids únicos: o carrossel repete o pôster, e um gradiente definido numa cópia escondida some
+const u = `p${Math.random().toString(36).slice(2, 8)}`;
+
+// placa isométrica do pôster de componentes (centro x = 100, y = meio da face de cima)
+const slab = (y: number, lit: boolean) => `
+  <g opacity="${lit ? 1 : 0.5}">
+    <polygon points="44,${y} 100,${y + 22} 100,${y + 30} 44,${y + 8}" fill="#5a2414"/>
+    <polygon points="156,${y} 100,${y + 22} 100,${y + 30} 156,${y + 8}" fill="#3a170c"/>
+    <polygon points="100,${y - 22} 156,${y} 100,${y + 22} 44,${y}" fill="url(#${u}-slab)" stroke="#ffb693" stroke-width="${lit ? 1.2 : 0.6}"/>
+    <path d="M70 ${y - 4}l26 10.2M78 ${y - 11}l16 6.3M104 ${y + 6}l26-10.2" stroke="${lit ? '#fff1e6' : '#ffb693'}" stroke-width="${lit ? 2.2 : 1.4}" stroke-linecap="round" opacity="${lit ? 0.9 : 0.5}"/>
+  </g>`;
+
+const art: Record<string, string> = {
+  // uma porta entreaberta no escuro, a luz derramando no chão e alguém parado na soleira
+  access: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#03060f"/><stop offset=".62" stop-color="#14204a"/><stop offset="1" stop-color="#0a1026"/></linearGradient>
+      <linearGradient id="${u}-door" x2="0" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffc561"/></linearGradient>
+      <linearGradient id="${u}-beam" x2="0" y2="1"><stop offset="0" stop-color="#ffd88a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd88a" stop-opacity="0"/></linearGradient>
+      <radialGradient id="${u}-glow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <g fill="#fff3d0">
+      <circle cx="22" cy="30" r=".7"/><circle cx="168" cy="22" r=".9"/><circle cx="140" cy="48" r=".5"/><circle cx="40" cy="64" r=".6"/>
+      <circle cx="184" cy="80" r=".5"/><circle cx="60" cy="18" r=".5"/><circle cx="12" cy="104" r=".6"/><circle cx="110" cy="12" r=".6"/>
+    </g>
+    <ellipse cx="100" cy="140" rx="120" ry="110" fill="url(#${u}-glow)"/>
+    <rect y="196" width="200" height="104" fill="#060a18"/>
+    <polygon points="76,196 124,196 190,300 10,300" fill="url(#${u}-beam)"/>
+    <rect x="76" y="60" width="48" height="136" fill="url(#${u}-door)"/>
+    <polygon points="76,60 52,50 52,206 76,196" fill="#0b1022" stroke="#ffd88a" stroke-opacity=".35" stroke-width=".6"/>
+    <circle cx="57" cy="130" r="1.6" fill="#ffd88a"/>
+    <rect x="76" y="60" width="48" height="136" fill="none" stroke="#ffe3a8" stroke-width="1.2"/>
+    <g fill="#060a18">
+      <circle cx="104" cy="160" r="4.6"/>
+      <path d="M96.5 196 98 172q6-5 12 0l1.5 24z"/>
+      <polygon points="99,196 109,196 128,300 104,300" opacity=".85"/>
+    </g>`,
+
+  // a cidade inteira de sistemas, prédios ligados por integrações que brilham
+  system: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#020c0a"/><stop offset=".7" stop-color="#0b3229"/><stop offset="1" stop-color="#04130f"/></linearGradient>
+      <radialGradient id="${u}-moon" cx=".4" cy=".35"><stop offset="0" stop-color="#d8f7e5"/><stop offset=".6" stop-color="#7cc9a2"/><stop offset="1" stop-color="#2f7a5c"/></radialGradient>
+      <pattern id="${u}-win" width="7" height="8" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="2.4" height="3.2" fill="#a6e4c0" opacity=".55"/></pattern>
+      <filter id="${u}-blur"><feGaussianBlur stdDeviation="1.6"/></filter>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <circle cx="138" cy="78" r="40" fill="url(#${u}-moon)" opacity=".85"/>
+    <circle cx="138" cy="78" r="54" fill="none" stroke="#a6e4c0" stroke-opacity=".15"/>
+    <g fill="#03100c">
+      <rect x="6" y="150" width="26" height="90"/><rect x="36" y="118" width="30" height="122"/><rect x="70" y="160" width="20" height="80"/>
+      <rect x="94" y="104" width="34" height="136"/><rect x="132" y="140" width="24" height="100"/><rect x="160" y="126" width="34" height="114"/>
+    </g>
+    <g fill="url(#${u}-win)">
+      <rect x="6" y="150" width="26" height="90"/><rect x="36" y="118" width="30" height="122"/><rect x="70" y="160" width="20" height="80"/>
+      <rect x="94" y="104" width="34" height="136"/><rect x="132" y="140" width="24" height="100"/><rect x="160" y="126" width="34" height="114"/>
+    </g>
+    <g fill="none" stroke="#a6e4c0" stroke-linecap="round">
+      <g filter="url(#${u}-blur)" stroke-width="2.4" opacity=".7">
+        <path d="M19 150Q35 96 51 118"/><path d="M51 118Q80 70 111 104"/><path d="M111 104Q140 92 177 126"/><path d="M80 160Q110 128 144 140"/>
+      </g>
+      <g stroke-width=".9">
+        <path d="M19 150Q35 96 51 118"/><path d="M51 118Q80 70 111 104"/><path d="M111 104Q140 92 177 126"/><path d="M80 160Q110 128 144 140"/>
+      </g>
+    </g>
+    <g fill="#e6fff1"><circle cx="19" cy="150" r="2"/><circle cx="51" cy="118" r="2"/><circle cx="111" cy="104" r="2.4"/><circle cx="177" cy="126" r="2"/><circle cx="80" cy="160" r="1.7"/><circle cx="144" cy="140" r="1.7"/></g>
+    <rect y="240" width="200" height="60" fill="#020a08"/>
+    <path d="M0 240h200" stroke="#a6e4c0" stroke-opacity=".25"/>`,
+
+  // uma lupa enorme sobre um campo de possibilidades: só algumas viram teste
+  tests: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#0c0512"/><stop offset=".6" stop-color="#2b1240"/><stop offset="1" stop-color="#0e0616"/></linearGradient>
+      <pattern id="${u}-dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".8" fill="#e8bbff" opacity=".35"/></pattern>
+      <pattern id="${u}-big" width="16" height="16" patternUnits="userSpaceOnUse" x="-2" y="-6"><circle cx="8" cy="8" r="1.8" fill="#e8bbff" opacity=".45"/></pattern>
+      <radialGradient id="${u}-lens" cx=".38" cy=".35"><stop offset="0" stop-color="#f3dcff" stop-opacity=".28"/><stop offset="1" stop-color="#7a3d9c" stop-opacity=".12"/></radialGradient>
+      <clipPath id="${u}-clip"><circle cx="92" cy="122" r="50"/></clipPath>
+      <filter id="${u}-blur"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <rect width="200" height="300" fill="url(#${u}-dots)"/>
+    <circle cx="92" cy="122" r="50" fill="#14081c"/>
+    <g clip-path="url(#${u}-clip)">
+      <rect width="200" height="300" fill="url(#${u}-big)"/>
+      <g fill="#f4dcff">
+        <rect x="69" y="99" width="14" height="14" rx="2" fill="none" stroke="#f4dcff" stroke-width="1.4"/>
+        <rect x="101" y="115" width="14" height="14" rx="2" fill="none" stroke="#f4dcff" stroke-width="1.4"/>
+        <rect x="85" y="147" width="14" height="14" rx="2" fill="none" stroke="#f4dcff" stroke-width="1.4"/>
+        <circle cx="76" cy="106" r="2.2"/><circle cx="108" cy="122" r="2.2"/><circle cx="92" cy="154" r="2.2"/>
+      </g>
+      <circle cx="92" cy="122" r="50" fill="url(#${u}-lens)"/>
+      <path d="M62 96a38 38 0 0 1 30-20" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <circle cx="92" cy="122" r="55" fill="none" stroke="#e8bbff" stroke-width="3" filter="url(#${u}-blur)" opacity=".6"/>
+    <circle cx="92" cy="122" r="51" fill="none" stroke="#e8bbff" stroke-width="5"/>
+    <circle cx="92" cy="122" r="48" fill="none" stroke="#f9ecff" stroke-width=".6"/>
+    <path d="M128 158 168 198" stroke="#e8bbff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M146 176 177 207" stroke="#c48ae6" stroke-width="12" stroke-linecap="round"/>`,
+
+  // uma interface desmontada em camadas, e a do meio sob o holofote
+  components: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#120604"/><stop offset=".6" stop-color="#3d1a0e"/><stop offset="1" stop-color="#140704"/></linearGradient>
+      <linearGradient id="${u}-slab" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffcfb2" stop-opacity=".55"/><stop offset="1" stop-color="#b9573a" stop-opacity=".35"/></linearGradient>
+      <linearGradient id="${u}-spot" x2="0" y2="1"><stop offset="0" stop-color="#ffd9c2" stop-opacity=".5"/><stop offset="1" stop-color="#ffd9c2" stop-opacity="0"/></linearGradient>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <polygon points="86,0 114,0 170,170 30,170" fill="url(#${u}-spot)"/>
+    <path d="M44 64v150M156 64v150M100 86v150" stroke="#ffb693" stroke-opacity=".35" stroke-dasharray="2 3"/>
+    ${slab(64, false)}
+    ${slab(108, false)}
+    ${slab(150, true)}
+    ${slab(196, false)}
+    <ellipse cx="100" cy="248" rx="70" ry="10" fill="#000" opacity=".45"/>`,
+};
 ---
 
-<Tag class:list={['poster', theme]} href={href} tabindex={clone && href ? -1 : undefined}>
-  <span class="art" aria-hidden="true"></span>
+<Tag class:list={['poster', theme, { soon: !href }]} href={href} tabindex={clone && href ? -1 : undefined}>
+  <svg class="art" viewBox="0 0 200 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" set:html={`<g transform="translate(0 -26)">${art[theme] ?? ''}</g>`} />
+  <span class="presents">{presents}</span>
   <span class="title">{title}</span>
-  <span class="description">{description}</span>
+  <span class="credits">{description}</span>
   <span class="label">{label}{href && <span aria-hidden="true"> &rarr;</span>}</span>
 </Tag>
 
 <style>
   .poster {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
-    height: 100%;
-    min-width: 0;
-    padding: clamp(0.9rem, 2vw, 1.4rem);
-    border: 1px solid #fff3;
-    border-radius: var(--radius);
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    aspect-ratio: 2 / 3;
+    width: 100%;
+    max-width: 22rem;
+    margin-inline: auto;
+    padding: 7% 6% 6%; /* em %, não cqi: cqi aqui mediria o pai */
+    overflow: hidden;
     color: #fff9eb;
-    background: var(--poster-bg);
+    text-align: center;
     text-decoration: none;
+    border-radius: 4px;
+    background: #000;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 34px -18px rgb(0 0 0 / 0.7);
+    transition: transform 250ms ease;
   }
-  .access { --poster-bg: #111a31; --ink: #ffdc93; }
-  .system { --poster-bg: #102e29; --ink: #a6e4c0; }
-  .tests { --poster-bg: #392044; --ink: #e8bbff; }
-  .components { --poster-bg: #432118; --ink: #ffb693; }
+  .access { --ink: #ffd88a; }
+  .system { --ink: #a6e4c0; }
+  .tests { --ink: #e8bbff; }
+  .components { --ink: #ffb693; }
 
   .art {
-    display: grid;
-    place-items: center;
-    height: clamp(6.5rem, 12vw, 10rem);
-    border-bottom: 1px solid #fff4;
-    margin-bottom: 0.35rem;
-    overflow: hidden;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
   }
-  .art::before {
+  /* escurece o pé do pôster para o título ler bem por cima da cena */
+  .poster::before {
     content: '';
-    width: 4.4rem;
-    height: 4.4rem;
-    border: 1px solid var(--ink);
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(transparent 50%, rgb(0 0 0 / 0.55) 70%, rgb(0 0 0 / 0.88));
   }
-  .access .art {
-    background: radial-gradient(ellipse at 50% 100%, #735e46, transparent 56%);
-  }
-  .access .art::before {
-    width: 2.7rem;
-    height: 4.6rem;
-    background: linear-gradient(80deg, #2a2633 55%, var(--ink) 56%);
-    box-shadow: 0.8rem 0.2rem 2rem #ffdc9360;
-    transform: skewY(-8deg);
-  }
-  .system .art::before {
-    width: 6rem;
-    height: 3.5rem;
-    border: 0;
-    background: radial-gradient(circle, var(--ink) 3px, transparent 4px) left / 0.9rem 100% no-repeat,
-      radial-gradient(circle, var(--ink) 3px, transparent 4px) right / 0.9rem 100% no-repeat,
-      linear-gradient(var(--ink), var(--ink)) center / 85% 1px no-repeat,
-      linear-gradient(var(--poster-bg), var(--poster-bg)) center / 1.8rem 1.8rem no-repeat;
-  }
-  .system .art::after {
+  /* grão de película por cima de tudo */
+  .poster::after {
     content: '';
-    grid-area: 1 / 1;
-    width: 1.8rem;
-    height: 1.8rem;
-    border: 1px solid var(--ink);
-    background: var(--poster-bg);
-    transform: rotate(45deg);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-radial-gradient(circle at 30% 20%, #fff1 0 1px, transparent 1px 3px);
+    mix-blend-mode: overlay;
   }
-  .system .art::before { grid-area: 1 / 1; }
-  .tests .art::before {
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 0.6rem var(--poster-bg), inset 0 0 0 0.7rem var(--ink),
-      inset 0 0 0 1.3rem var(--poster-bg), inset 0 0 0 1.4rem var(--ink);
-  }
-  .components .art::before {
-    width: 3.1rem;
-    height: 3.1rem;
-    transform: rotate(45deg);
-    box-shadow: 0.45rem 0.45rem var(--poster-bg), 0.52rem 0.52rem var(--ink),
-      0.9rem 0.9rem var(--poster-bg), 0.97rem 0.97rem var(--ink);
+
+  .presents {
+    position: absolute;
+    inset: 6% 0 auto;
+    font-size: max(0.5rem, 3cqi);
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #fff9ebc0;
   }
   .title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.6vw, 2.15rem);
-    line-height: 1.05;
+    font-family: var(--font-sans);
+    font-size: 10cqi;
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
     text-wrap: balance;
+    text-shadow: 0 2px 12px rgb(0 0 0 / 0.6);
   }
-  .description { font-size: 0.9rem; line-height: 1.5; }
+  /* sinopse no lugar do bloco de créditos: compacta e apagada */
+  .credits {
+    max-width: 92%;
+    font-size: max(0.5rem, 3.4cqi);
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff9eba6;
+  }
   .label {
-    margin-top: auto;
-    padding-top: 0.6rem;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    margin-top: 0.15rem;
+    padding: 0.35rem 3cqi;
+    border: 1px solid var(--ink);
+    white-space: nowrap;
+    font-size: min(0.68rem, 3.4cqi);
+    font-weight: 700;
+    letter-spacing: min(0.16em, 0.6cqi);
     text-transform: uppercase;
     color: var(--ink);
   }
-  a.poster:hover .title { text-decoration: underline; text-underline-offset: 0.15em; }
-  a.poster:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+  .soon .label {
+    border-style: dashed;
+  }
+  a.poster:hover {
+    transform: translateY(-3px);
+  }
+  a.poster:hover .label {
+    background: var(--ink);
+    color: #111;
+  }
+  a.poster:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -6px;
+  }
 </style>

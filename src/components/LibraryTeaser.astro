@@ -27,6 +27,9 @@ items.unshift(...posters.map((poster) => ({
   action: null,
   poster,
 })));
+// O carrossel começa no item do meio: gira a lista para a enciclopédia disponível ficar lá.
+const mid = Math.floor((items.length - 1) / 2);
+items.unshift(...items.splice(items.length - mid, mid));
 ---
 
 <section class="teaser" aria-labelledby="library-title">
@@ -43,7 +46,7 @@ items.unshift(...posters.map((poster) => ({
     <Carousel
       items={items}
       label={t.library.title}
-      size="sm"
+      size="tall"
       keyOf={(v: (typeof items)[number]) => v.slug}
       nameOf={(v: (typeof items)[number]) => v.title}
     >

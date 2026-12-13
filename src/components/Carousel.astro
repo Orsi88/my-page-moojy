@@ -13,7 +13,7 @@ import { ui } from '../i18n/ui';
 interface Props {
   items: any[];
   label: string;
-  size?: 'lg' | 'sm';
+  size?: 'lg' | 'sm' | 'tall'; // tall: pôsteres em retrato, mais estreitos
   keyOf: (item: any) => string;
   nameOf: (item: any) => string;
   previewOf?: (item: any) => string | undefined;
@@ -178,6 +178,9 @@ for (const copy of copies) {
   .carousel.sm {
     --card-w: clamp(18rem, 50vw, 34rem);
   }
+  .carousel.tall {
+    --card-w: clamp(13rem, 24vw, 17rem);
+  }
 
   /* trilho: largura toda da tela; o espaço nas pontas deixa os cards chegarem ao centro */
   .carousel-track {
@@ -194,7 +197,7 @@ for (const copy of copies) {
   .carousel-track::-webkit-scrollbar {
     display: none;
   }
-  .sm .carousel-track {
+  :is(.sm, .tall) .carousel-track {
     gap: clamp(0.75rem, 1.8vw, 1.25rem);
   }
   .carousel-slide {
@@ -233,15 +236,15 @@ for (const copy of copies) {
     transform: translateY(-50%);
     transition: border-color 200ms ease;
   }
-  .sm .carousel-arrow {
+  :is(.sm, .tall) .carousel-arrow {
     width: 2.5rem;
     height: 2.5rem;
   }
   /* nos cards pequenos as setas ficam do lado de fora, sem cobrir o texto */
-  .sm .carousel-arrow.prev {
+  :is(.sm, .tall) .carousel-arrow.prev {
     left: calc(50% - var(--card-w) / 2 - 3.25rem);
   }
-  .sm .carousel-arrow.next {
+  :is(.sm, .tall) .carousel-arrow.next {
     right: calc(50% - var(--card-w) / 2 - 3.25rem);
   }
   .carousel-arrow.prev {
@@ -265,6 +268,9 @@ for (const copy of copies) {
 
   /* celular: lista vertical com todos os cards, sem as cópias da volta infinita */
   @media (max-width: 700px) {
+    .tall .carousel-track {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .carousel-track {
       display: grid;
       /* minmax(0, …): a coluna não cresce até a largura natural das imagens (640px) */
