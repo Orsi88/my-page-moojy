@@ -56,6 +56,18 @@ A coleção **não** inventa teoria. Quando o texto propõe uma síntese própri
 
 > **Abertura obrigatória:** toda enciclopédia da biblioteca começa com o aviso de que é um conteúdo gratuito, não especializado, com todas as fontes e referências mencionadas, e que tem o intuito apenas de auxiliar e orientar. No site, é o componente `AvisoEnciclopedia`, na página inicial da enciclopédia.
 
+> **A série:** cada enciclopédia tem um título com imagem, na forma que combina com o assunto, e um subtítulo que descreve o que a pessoa vai aprender. Não repetir a mesma palavra no começo de todos os títulos.
+
+| Enciclopédia | Subtítulo |
+|---|---|
+| Desvendando o controle de acesso | Autenticação, autorização, permissões e auditoria, e como testar quem pode fazer o quê |
+| Por dentro dos requisitos | Como revisar histórias, especificações, regras de negócio e critérios de aceite antes de o código existir |
+| Destravando processos | Como encontrar gargalos e retrabalho, priorizar o que melhorar e medir se melhorou |
+| O ofício dos agentes | Como escrever skills, definir o papel de cada agente e organizar operações com etapas, revisões e tratamento de falhas |
+| Validando de ponta a ponta | Como validar fluxos de ponta a ponta no financeiro, no comércio eletrônico e em setores regulados, com uma trilha de VSC |
+| A arte de derivar testes | Como escolher e combinar cenários com valor-limite, tabela de decisão, transição de estados e outras técnicas |
+| Anatomia dos componentes | Quando usar cada componente, do campo simples ao fluxo completo: estados, interações, mensagens e acessibilidade |
+
 ### 2.2 Quem lê
 
 O leitor é descrito pelas **responsabilidades que exerce**, nunca por cargo:

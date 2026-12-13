@@ -26,7 +26,88 @@ const slab = (y: number, lit: boolean) => `
     <path d="M70 ${y - 4}l26 10.2M78 ${y - 11}l16 6.3M104 ${y + 6}l26-10.2" stroke="${lit ? '#fff1e6' : '#ffb693'}" stroke-width="${lit ? 2.2 : 1.4}" stroke-linecap="round" opacity="${lit ? 0.9 : 0.5}"/>
   </g>`;
 
+// engrenagem do pôster de processos: n dentes, raio externo r, dente com 18% de altura
+const gear = (cx: number, cy: number, r: number, n: number, turn: number, lit: boolean) => {
+  const pts: string[] = [];
+  for (let i = 0; i < n * 4; i++) {
+    const a = turn + (i * Math.PI * 2) / (n * 4);
+    const rr = i % 4 < 2 ? r : r * 0.82;
+    pts.push(`${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`);
+  }
+  return `
+  <g opacity="${lit ? 1 : 0.55}">
+    <polygon points="${pts.join(' ')}" fill="${lit ? `url(#${u}-gear)` : '#062a2d'}" stroke="#8fe3e8" stroke-width="${lit ? 1.2 : 0.7}"/>
+    <circle cx="${cx}" cy="${cy}" r="${(r * 0.32).toFixed(1)}" fill="#03181a" stroke="#8fe3e8" stroke-width=".8"/>
+  </g>`;
+};
+
 const art: Record<string, string> = {
+  // uma especificação aberta sob a luz: as folhas de trás, as linhas e uma regra em destaque
+  requirements: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#02060f"/><stop offset=".62" stop-color="#10264a"/><stop offset="1" stop-color="#050b19"/></linearGradient>
+      <linearGradient id="${u}-page" x2="0" y2="1"><stop offset="0" stop-color="#eef5ff"/><stop offset="1" stop-color="#a9cdfa"/></linearGradient>
+      <radialGradient id="${u}-glow"><stop offset="0" stop-color="#9cc8ff" stop-opacity=".5"/><stop offset="1" stop-color="#9cc8ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <ellipse cx="100" cy="130" rx="120" ry="105" fill="url(#${u}-glow)"/>
+    <g transform="rotate(-9 100 130)"><rect x="54" y="62" width="92" height="126" rx="3" fill="#0d1d3a" stroke="#9cc8ff" stroke-opacity=".35" stroke-width=".8"/></g>
+    <g transform="rotate(6 100 130)"><rect x="54" y="62" width="92" height="126" rx="3" fill="#152a52" stroke="#9cc8ff" stroke-opacity=".5" stroke-width=".8"/></g>
+    <path d="M58 60H126L142 76V190H58Z" fill="url(#${u}-page)"/>
+    <path d="M126 60V76H142" fill="#7ea8dc"/>
+    <g fill="#33598f" opacity=".55">
+      <rect x="66" y="72" width="42" height="4" rx="2"/>
+      <rect x="66" y="88" width="66" height="3" rx="1.5"/><rect x="66" y="96" width="58" height="3" rx="1.5"/>
+      <rect x="66" y="126" width="66" height="3" rx="1.5"/><rect x="66" y="134" width="50" height="3" rx="1.5"/>
+      <rect x="66" y="150" width="62" height="3" rx="1.5"/><rect x="66" y="158" width="66" height="3" rx="1.5"/><rect x="66" y="166" width="40" height="3" rx="1.5"/>
+    </g>
+    <rect x="62" y="106" width="76" height="13" rx="2" fill="#9cc8ff" opacity=".55"/>
+    <rect x="66" y="111" width="60" height="3" rx="1.5" fill="#0b2347"/>
+    <path d="M144 112h22" stroke="#9cc8ff" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="170" cy="112" r="4" fill="none" stroke="#9cc8ff" stroke-width="1.4"/>
+    <path d="M168 112l1.5 1.6 2.8-3.2" fill="none" stroke="#eef5ff" stroke-width="1.2" stroke-linecap="round"/>`,
+
+  // engrenagens travadas, e o fluxo voltando a passar pelo meio delas
+  process: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#010b0c"/><stop offset=".62" stop-color="#0a3236"/><stop offset="1" stop-color="#031214"/></linearGradient>
+      <linearGradient id="${u}-gear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bff5f7" stop-opacity=".55"/><stop offset="1" stop-color="#1f7c84" stop-opacity=".45"/></linearGradient>
+      <filter id="${u}-blur"><feGaussianBlur stdDeviation="2"/></filter>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    ${gear(62, 104, 34, 10, 0.1, false)}
+    ${gear(122, 136, 40, 12, 0, true)}
+    ${gear(80, 182, 24, 8, 0.3, false)}
+    <g fill="none" stroke="#8fe3e8" stroke-linecap="round">
+      <path d="M0 150C40 150 60 120 100 126S150 170 200 150" stroke-width="5" filter="url(#${u}-blur)" opacity=".7"/>
+      <path d="M0 150C40 150 60 120 100 126S150 170 200 150" stroke-width="1.4"/>
+      <path d="M0 150C40 150 60 120 100 126S150 170 200 150" stroke="#e8feff" stroke-width="2.4" stroke-dasharray="1 9"/>
+    </g>
+    <rect y="230" width="200" height="70" fill="#020b0c"/>`,
+
+  // um ateliê de agentes: cada um na sua bancada, ligados à mesma luz no centro
+  agents: `
+    <defs>
+      <linearGradient id="${u}-sky" x2="0" y2="1"><stop offset="0" stop-color="#0d0309"/><stop offset=".62" stop-color="#3a1230"/><stop offset="1" stop-color="#12050e"/></linearGradient>
+      <radialGradient id="${u}-core"><stop offset="0" stop-color="#ffe6f0"/><stop offset=".45" stop-color="#ff9fc0"/><stop offset="1" stop-color="#ff9fc0" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="200" height="330" fill="url(#${u}-sky)"/>
+    <circle cx="100" cy="128" r="58" fill="none" stroke="#ff9fc0" stroke-opacity=".25" stroke-dasharray="2 4"/>
+    <g stroke="#ff9fc0" stroke-opacity=".6" stroke-width=".9">
+      <path d="M100 128 46 100M100 128 154 100M100 128 52 172M100 128 148 172M100 128 100 78"/>
+    </g>
+    <circle cx="100" cy="128" r="30" fill="url(#${u}-core)"/>
+    <circle cx="100" cy="128" r="7" fill="#fff4f8"/>
+    <g fill="#1d0718" stroke="#ff9fc0" stroke-width="1.1">
+      <circle cx="46" cy="94" r="5"/><path d="M37 112q9-11 18 0z"/>
+      <circle cx="154" cy="94" r="5"/><path d="M145 112q9-11 18 0z"/>
+      <circle cx="52" cy="166" r="5"/><path d="M43 184q9-11 18 0z"/>
+      <circle cx="148" cy="166" r="5"/><path d="M139 184q9-11 18 0z"/>
+      <circle cx="100" cy="70" r="5"/><path d="M91 88q9-11 18 0z"/>
+    </g>
+    <g fill="#ff9fc0"><circle cx="73" cy="114" r="1.6"/><circle cx="127" cy="114" r="1.6"/><circle cx="76" cy="147" r="1.6"/><circle cx="124" cy="147" r="1.6"/><circle cx="100" cy="103" r="1.6"/></g>`,
+
+
   // uma porta entreaberta no escuro, a luz derramando no chão e alguém parado na soleira
   access: `
     <defs>
@@ -168,6 +249,9 @@ const art: Record<string, string> = {
   .system { --ink: #a6e4c0; }
   .tests { --ink: #e8bbff; }
   .components { --ink: #ffb693; }
+  .requirements { --ink: #9cc8ff; }
+  .process { --ink: #8fe3e8; }
+  .agents { --ink: #ff9fc0; }
 
   .art {
     position: absolute;

@@ -34,35 +34,45 @@ export const accessEncyclopedia = {
   title: 'Desvendando o controle de acesso',
   href: withBase('/pt-br/colecao/'),
   copy: {
-    en: { section: 'Encyclopedias', action: 'Open the collection', description: 'Access control, from foundations to validation. In Brazilian Portuguese.' },
-    'pt-br': { section: 'Enciclopédias', action: 'Abrir a coleção', description: 'Controle de acesso, dos fundamentos à validação, em dois volumes.' },
-    es: { section: 'Enciclopedias', action: 'Abrir la colección', description: 'Control de acceso, de los fundamentos a la validación. En portugués de Brasil.' },
+    en: { section: 'Encyclopedias', action: 'Open the collection', description: 'Authentication, authorization, permissions and auditing, and how to test who can do what. In Brazilian Portuguese.' },
+    'pt-br': { section: 'Enciclopédias', action: 'Abrir a coleção', description: 'Autenticação, autorização, permissões e auditoria, e como testar quem pode fazer o quê.' },
+    es: { section: 'Enciclopedias', action: 'Abrir la colección', description: 'Autenticación, autorización, permisos y auditoría, y cómo probar quién puede hacer qué. En portugués de Brasil.' },
   },
 };
 
+// As outras enciclopédias da série, ainda em breve: [tema do pôster, título, subtítulo].
+const upcoming: Record<Lang, [string, string, string][]> = {
+  en: [
+    ['requirements', 'Inside requirements', 'How to review stories, specifications, business rules and acceptance criteria before the code exists.'],
+    ['process', 'Unblocking processes', 'How to find bottlenecks and rework, prioritize what to improve and measure whether it improved.'],
+    ['agents', 'The craft of agents', 'How to write skills, define each agent’s role and organize operations with stages, reviews and failure handling.'],
+    ['system', 'Validating end to end', 'How to validate end-to-end flows in finance, e-commerce and regulated industries, with a computerized system validation track.'],
+    ['tests', 'The art of deriving tests', 'How to choose and combine scenarios with boundary values, decision tables, state transitions and other techniques.'],
+    ['components', 'Anatomy of components', 'When to use each component, from a simple field to a full flow: states, interactions, messages and accessibility.'],
+  ],
+  'pt-br': [
+    ['requirements', 'Por dentro dos requisitos', 'Como revisar histórias, especificações, regras de negócio e critérios de aceite antes de o código existir.'],
+    ['process', 'Destravando processos', 'Como encontrar gargalos e retrabalho, priorizar o que melhorar e medir se melhorou.'],
+    ['agents', 'O ofício dos agentes', 'Como escrever skills, definir o papel de cada agente e organizar operações com etapas, revisões e tratamento de falhas.'],
+    ['system', 'Validando de ponta a ponta', 'Como validar fluxos de ponta a ponta no financeiro, no comércio eletrônico e em setores regulados, com uma trilha de VSC.'],
+    ['tests', 'A arte de derivar testes', 'Como escolher e combinar cenários com valor-limite, tabela de decisão, transição de estados e outras técnicas.'],
+    ['components', 'Anatomia dos componentes', 'Quando usar cada componente, do campo simples ao fluxo completo: estados, interações, mensagens e acessibilidade.'],
+  ],
+  es: [
+    ['requirements', 'Por dentro de los requisitos', 'Cómo revisar historias, especificaciones, reglas de negocio y criterios de aceptación antes de que exista el código.'],
+    ['process', 'Destrabando procesos', 'Cómo encontrar cuellos de botella y retrabajo, priorizar qué mejorar y medir si mejoró.'],
+    ['agents', 'El oficio de los agentes', 'Cómo escribir skills, definir el rol de cada agente y organizar operaciones con etapas, revisiones y manejo de fallas.'],
+    ['system', 'Validando de extremo a extremo', 'Cómo validar flujos de extremo a extremo en finanzas, comercio electrónico y sectores regulados, con una línea de validación de sistemas computarizados.'],
+    ['tests', 'El arte de derivar pruebas', 'Cómo elegir y combinar escenarios con valores límite, tablas de decisión, transición de estados y otras técnicas.'],
+    ['components', 'Anatomía de los componentes', 'Cuándo usar cada componente, del campo simple al flujo completo: estados, interacciones, mensajes y accesibilidad.'],
+  ],
+};
+
 export function encyclopediaPosters(lang: Lang) {
-  const copy = accessEncyclopedia.copy[lang];  const upcoming = {
-    en: [
-      ['The whole system under test', 'Validate end-to-end workflows, integrations and business rules.'],
-      ['The art of choosing what to test', 'Test design techniques with examples.'],
-      ['Every component on trial', 'Validate states, interactions and accessibility.'],
-    ],
-    'pt-br': [
-      ['O sistema inteiro em teste', 'Validação de fluxos de ponta a ponta, integrações e regras de negócio.'],
-      ['A arte de escolher o que testar', 'Técnicas de teste com exemplos práticos.'],
-      ['Cada componente sob lupa', 'Validação de estados, interações e acessibilidade.'],
-    ],
-    es: [
-      ['El sistema entero a prueba', 'Validación de flujos de extremo a extremo, integraciones y reglas de negocio.'],
-      ['El arte de elegir qué probar', 'Técnicas de prueba con ejemplos prácticos.'],
-      ['Cada componente bajo la lupa', 'Valida estados, interacciones y accesibilidad.'],
-    ],
-  }[lang];
+  const copy = accessEncyclopedia.copy[lang];
   const soon = ui(lang).projects.comingSoon;
   return [
     { theme: 'access', title: accessEncyclopedia.title, description: copy.description, href: accessEncyclopedia.href, label: copy.action },
-    ...['system', 'tests', 'components'].map((theme, index) => ({
-      theme, title: upcoming[index][0], description: upcoming[index][1], href: undefined, label: soon,
-    })),
+    ...upcoming[lang].map(([theme, title, description]) => ({ theme, title, description, href: undefined, label: soon })),
   ];
 }
