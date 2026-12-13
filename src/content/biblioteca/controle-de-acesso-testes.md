@@ -442,7 +442,7 @@ Num ambiente controlado, provoque cada saída: PDP desligado, *timeout*, respost
 
 ## 6. Do catálogo de falhas aos casos de teste
 
-O guia de conceitos termina com um catálogo de falhas. Esta seção transforma cada linha num caso: o cenário mínimo que reproduz a falha, o oráculo e a evidência que prova o resultado.
+O guia de conceitos termina com um catálogo de falhas. Esta seção transforma cada linha num caso: o cenário mínimo que reproduz a falha, o oráculo e a evidência que prova o resultado. Para praticar, o [laboratório de defeitos](../laboratorio-de-defeitos/) monta cada falha com a regra certa ao lado.
 
 | Falha | Cenário mínimo | Oráculo | Evidência |
 |---|---|---|---|

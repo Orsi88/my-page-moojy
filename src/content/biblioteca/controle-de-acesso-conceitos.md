@@ -410,7 +410,7 @@ permission is_viewer = viewer + is_editor + parent->is_viewer
 permission can_view  = is_viewer - blocked
 ```
 
-> **Atenção:** no SpiceDB, `is_admin - blocked + editor` é calculado como `(is_admin - blocked) + editor`: o bloqueio não alcança o editor. Testado com `zed validate`, no [guia de motores](../motores-de-politica/). Use parênteses ou permissões intermediárias.
+> **Atenção:** no SpiceDB, `+` é calculado antes de `&` e `-`: `admin - blocked + editor` vale `admin - (blocked + editor)`, e o editor perde o acesso. Testado com `zed validate`, no [guia de motores](../motores-de-politica/). Use parênteses ou permissões intermediárias.
 
 Os arquivos completos das quatro ferramentas, com os 60 casos, estão no guia [Motores de política na prática](../motores-de-politica/).
 

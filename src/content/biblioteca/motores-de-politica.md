@@ -208,15 +208,15 @@ assertions:
 
 *Trecho das asserções: o arquivo testado lista as 23 permissões em `assertTrue` e as 37 negações em `assertFalse`. As duas linhas `is_*` da Nami mostram a mesma exclusão local do OpenFGA.*
 
-**A armadilha da ordem dos operadores.** Quem lê `is_admin - blocked + editor` costuma entender "admin ou editor, menos os bloqueados". Não é o que o SpiceDB calcula. O teste usou uma pessoa de sonda, `probe`, que é só `editor` direto do Documento C:
+**A armadilha da precedência.** No SpiceDB, a união (`+`) é calculada antes da interseção (`&`) e da exclusão (`-`). [SpiceDB — Schema](https://authzed.com/docs/spicedb/concepts/schema) Quem escreve `admin - blocked + editor` querendo dizer "admins não bloqueados, mais os editores" recebe outra coisa. O teste usou uma pessoa de sonda, `probe`, que é só `editor` do Documento C:
 
 ```text
-permission prec_test = is_admin - blocked + editor
+permission prec_test = admin - blocked + editor
 relationship: document:c#editor@user:probe
-assertTrue: "document:c#prec_test@user:probe"
+assertFalse: "document:c#prec_test@user:probe"
 ```
 
-A asserção passou: a expressão foi lida como `(is_admin - blocked) + editor`. O bloqueio só vale para o primeiro termo, e um editor direto bloqueado passaria. A regra prática é nunca misturar operadores sem parênteses, ou separar em permissões intermediárias, como `can_edit = is_editor - blocked` acima.
+O `zed validate` passa com `assertFalse` e falha com `assertTrue`. A expressão é lida como `admin - (blocked + editor)`: o editor foi parar dentro da exclusão e perdeu o acesso. A regra prática é usar parênteses sempre que misturar operadores, ou separar em permissões intermediárias, como `can_edit = is_editor - blocked` acima.
 
 **Consistência.** Para conferir um efeito logo depois de uma escrita, use `fully_consistent` ou o ZedToken devolvido pela escrita (`at_least_as_fresh`). As consultas, por padrão, usam `minimize_latency`. [SpiceDB — Consistency](https://authzed.com/docs/spicedb/concepts/consistency)
 
@@ -401,7 +401,7 @@ O resultado é `DENY`: a condição dá erro, e um `permit` com erro também é 
 | Armadilha | OpenFGA | SpiceDB | OPA/Rego | Cedar |
 |---|---|---|---|---|
 | Exceção só onde foi escrita | `but not` local à relação | `-` local à permissão | Depende de como o `deny` entra no `allow` | `forbid` é global |
-| Ordem dos operadores | — | `a - b + c` é `(a - b) + c` | — | — |
+| Precedência de operadores | — | `+` antes de `&` e `-`: `a - b + c` é `a - (b + c)` | — | — |
 | Dado ausente | A tupla que falta some com a exceção | Idem; condicional quando falta contexto de *caveat* | `not` de *undefined* libera | `permit` com erro não vale; `forbid` com erro também não |
 | Resultado não binário | — | Permissão condicional | *Undefined* sem `default` | Diagnósticos de erro ao lado de `ALLOW` |
 | Proteção nativa | `fga model test` | `zed validate` | `opa test`, `--coverage` | `validate` com schema |
