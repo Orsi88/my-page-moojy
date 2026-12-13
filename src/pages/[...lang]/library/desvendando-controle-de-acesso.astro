@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import MiniCard from '../../../components/MiniCard.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { glossaryTitle } from '../../../data/glossary';
+import { langOf, langParams, link } from '../../../i18n';
+import { ui } from '../../../i18n/ui';
+import { accessEncyclopedia, isAccessGuide, libraryItems } from '../../../utils/library';
+
+export const getStaticPaths = langParams;
+
+const lang = langOf(Astro.currentLocale);
+const { title } = accessEncyclopedia;
+const { kind, description } = accessEncyclopedia.copy[lang];
+const t = ui(lang).library;
+const guides = (await libraryItems(lang)).filter(({ entry }) => isAccessGuide(entry));
+const tracks = [...new Set(guides.map(({ entry }) => entry.data.track))].sort();
+const steps = {
+  en: { concepts: 'Concepts', tests: 'Testing' },
+  'pt-br': { concepts: 'Conceitos', tests: 'Testes' },
+  es: { concepts: 'Conceptos', tests: 'Pruebas' },
+}[lang];
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="container encyclopedia">
+    <p><a href={link(lang, '/library/')}>? {t.title}</a></p>
+    <PageHeader eyebrow={kind} title={title} intro={description} />
+    {tracks.map((track) => (
+      <section class="track">
+        {track && <h2>{track}</h2>}
+        <div class="cards">
+          {guides.filter(({ entry }) => entry.data.track === track)
+            .sort((a, b) => (a.entry.data.trackStep ?? '').localeCompare(b.entry.data.trackStep ?? ''))
+            .map(({ entry, slug }) => (
+              <MiniCard
+                href={link(lang, `/library/${slug}/`)}
+                eyebrow={entry.data.trackStep ? steps[entry.data.trackStep] : kind}
+                title={entry.data.title}
+                text={entry.data.description}
+                action={t.readGuide}
+              />
+            ))}
+        </div>
+      </section>
+    ))}
+    <p class="dictionary"><a href={link(lang, '/library/dicionario/')}>{glossaryTitle[lang]}</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .encyclopedia { padding-block: 1rem 5rem; }
+  .track { margin-block: 2.5rem; }
+  .track h2 { margin-bottom: 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .dictionary { margin-top: 3rem; }
+  @media (max-width: 640px) {
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

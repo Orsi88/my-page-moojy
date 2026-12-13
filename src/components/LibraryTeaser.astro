@@ -2,14 +2,30 @@
 // Library na home: carrossel de cards pequenos com os materiais da biblioteca.
 import Carousel from './Carousel.astro';
 import MiniCard from './MiniCard.astro';
-import { actionOf, libraryItems, type LibraryItem } from '../utils/library';
-import type { Version } from '../utils/articles';
+import { accessEncyclopedia, actionOf, isAccessGuide, libraryItems } from '../utils/library';
 import { langOf, link } from '../i18n';
 import { ui } from '../i18n/ui';
 
 const lang = langOf(Astro.currentLocale);
 const t = ui(lang);
-const items = await libraryItems(lang);
+const materials = await libraryItems(lang);
+const encyclopedia = accessEncyclopedia.copy[lang];
+const items = materials.filter(({ entry }) => !isAccessGuide(entry)).map((item) => ({
+  slug: item.slug,
+  title: item.entry.data.title,
+  description: item.entry.data.description,
+  category: item.entry.data.category,
+  action: actionOf(item, lang),
+}));
+if (materials.some(({ entry }) => isAccessGuide(entry))) {
+  items.unshift({
+    slug: accessEncyclopedia.path,
+    title: accessEncyclopedia.title,
+    description: encyclopedia.description,
+    category: encyclopedia.kind,
+    action: { href: link(lang, accessEncyclopedia.path), label: encyclopedia.action, external: false, download: false },
+  });
+}
 ---
 
 <section class="teaser" aria-labelledby="library-title">
@@ -27,21 +43,20 @@ const items = await libraryItems(lang);
       items={items}
       label={t.library.title}
       size="sm"
-      keyOf={(v: Version<LibraryItem>) => v.slug}
-      nameOf={(v: Version<LibraryItem>) => v.entry.data.title}
+      keyOf={(v: (typeof items)[number]) => v.slug}
+      nameOf={(v: (typeof items)[number]) => v.title}
     >
-      {(v: Version<LibraryItem>, clone: boolean) => {
-        const i = v.entry;
-        const action = actionOf(v, lang);
+      {(v: (typeof items)[number], clone: boolean) => {
+        const { action } = v;
         return (
           <MiniCard
             href={action?.href}
             external={action?.external}
             download={action?.download}
             icon={action?.download ? 'download' : action?.external ? 'external' : 'arrow'}
-            eyebrow={i.data.category}
-            title={i.data.title}
-            text={i.data.description}
+            eyebrow={v.category}
+            title={v.title}
+            text={v.description}
             action={action?.label ?? t.projects.comingSoon}
             clone={clone}
           />

@@ -28,3 +28,16 @@ export function actionOf({ entry, slug }: Version<LibraryItem>, lang: Lang): Lib
   if (data.url) return { href: data.url, label: t.openLink, external: true, download: false };
   return null;
 }
+
+export const accessEncyclopedia = {
+  title: 'Desvendando o controle de acesso',
+  path: '/library/desvendando-controle-de-acesso/',
+  copy: {
+    en: { section: 'Encyclopedias', kind: 'Encyclopedia', action: 'Open encyclopedia', description: 'Authentication and authorization, from concepts to testing.' },
+    'pt-br': { section: 'Enciclop?dias', kind: 'Enciclop?dia', action: 'Abrir enciclop?dia', description: 'Autentica??o e autoriza??o, dos conceitos ? pr?tica de testes.' },
+    es: { section: 'Enciclopedias', kind: 'Enciclopedia', action: 'Abrir enciclopedia', description: 'Autenticaci?n y autorizaci?n, de los conceptos a las pruebas.' },
+  },
+};
+
+export const isAccessGuide = (entry: LibraryItem) =>
+  entry.data.category === accessEncyclopedia.title;
