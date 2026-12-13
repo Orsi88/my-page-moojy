@@ -54,7 +54,7 @@ A coleção **sistematiza** o conhecimento científico e técnico sobre controle
 
 A coleção **não** inventa teoria. Quando o texto propõe uma síntese própria (uma classificação, uma comparação, um critério), ela é marcada como síntese autoral (seção 7.4).
 
-> **Abertura obrigatória:** toda enciclopédia da biblioteca começa com o aviso de que é um conteúdo gratuito, não especializado, com todas as fontes e referências mencionadas, e que tem o intuito apenas de auxiliar e orientar. No site, é o componente `AvisoEnciclopedia`, na página inicial da enciclopédia.
+> **Abertura obrigatória:** toda enciclopédia da biblioteca começa com o aviso de que é um conteúdo gratuito e aberto, que reúne e explica o conhecimento publicado, com todas as fontes e referências mencionadas, e que também traz métodos e critérios da prática e dos estudos de quem escreve, sempre sinalizados; que existe para auxiliar e orientar quem estuda, trabalha ou tem algum contato com os temas; e que não substitui as normas, a documentação oficial nem a análise de cada caso. Nunca dizer que o conteúdo "não é especializado": isso tira o mérito do trabalho. No site, é o componente `AvisoEnciclopedia`, na página inicial da enciclopédia.
 
 > **A série:** cada enciclopédia tem um título com imagem, na forma que combina com o assunto, e um subtítulo que descreve o que a pessoa vai aprender. Não repetir a mesma palavra no começo de todos os títulos.
 
@@ -353,6 +353,7 @@ O texto distingue três naturezas de afirmação, e o leitor deve saber em qual 
 - **Consolidado:** citado, sem marcação extra.
 - **Divergência entre autores:** dito explicitamente, com as duas posições citadas ("Ferraiolo e Kuhn tratam X como...; já Sandhu et al. ...").
 - **Síntese autoral:** marcada com a frase "Nesta coleção, chamamos de..." ou com o bloco `> **Síntese da coleção:** ...`. Classificações, comparações e critérios próprios entram assim.
+- **Da prática:** métodos, roteiros e critérios que vêm da experiência de quem escreve, e não de uma obra, entram no bloco `> **Da prática:** ...`. O tom é de quem compartilha como faz, nunca de quem dita a forma certa: nada de "a melhor forma", "o método definitivo" ou promessas de resultado.
 
 ---
 
