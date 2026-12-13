@@ -299,7 +299,6 @@
 }
 .refs p,
 .labs p {
-  max-width: 48rem;
   margin-block: 0.4rem;
   line-height: 1.55;
 }
@@ -331,6 +330,5 @@
   color: var(--text-muted);
 }
 .vazio {
-  max-width: 40rem;
   color: var(--text-muted);
 }

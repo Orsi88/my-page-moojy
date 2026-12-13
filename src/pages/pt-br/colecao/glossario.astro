@@ -67,7 +67,7 @@ const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.inclu
 
 <style>
   .glossary { padding-block: 2rem 5rem; }
-  .search { margin-block: 2rem; display: grid; gap: 0.4rem; max-width: 32rem; }
+  .search { margin-block: 2rem; display: grid; gap: 0.4rem; }
   input {
     background: transparent;
     color: inherit;
@@ -80,6 +80,6 @@ const chaptersOf = (id: string) => caps.filter((c) => c.entry!.data.termos.inclu
   section { margin-top: 2.5rem; }
   article { border-top: 1px solid var(--border); padding-block: 1rem; scroll-margin-top: 6rem; }
   article:target { border-top-color: currentColor; }
-  article p { max-width: 65ch; margin-block: 0.5rem; }
+  article p { margin-block: 0.5rem; }
   a { color: inherit; }
 </style>
