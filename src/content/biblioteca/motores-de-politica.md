@@ -1,6 +1,6 @@
 ---
 title: "Motores de política na prática: OpenFGA, SpiceDB, OPA e Cedar"
-description: 'O mesmo cenário nas quatro ferramentas, com os arquivos completos, os testes nativos que passaram nos 60 casos e as armadilhas de cada linguagem.'
+description: 'Como quatro motores de autorização pensam, a mesma regra escrita em cada um, as armadilhas que só aparecem quando você roda, e como testar o seu modelo.'
 lang: pt-br
 category: Desvendando o controle de acesso
 track: Para ir além
@@ -8,14 +8,9 @@ trackStep: deep
 draft: false
 ---
 
-O [guia de conceitos de autorização](../controle-de-acesso-conceitos/) mostra trechos de quatro linguagens de política. Este guia mostra os arquivos inteiros. O cenário é o mesmo da trilha, e o resultado foi conferido nas ferramentas de verdade: os quatro motores dão exatamente a mesma matriz que os laboratórios.
+A Nami herda edição da pasta Financeiro e está bloqueada no Documento D. Em código de aplicação, essa regra vira um `if` espalhado por várias rotas. Num **motor de política**, ela vira uma linha num arquivo próprio, que o sistema consulta e que você testa sozinho, antes de qualquer tela.
 
-| Ferramenta | Versão testada | Teste nativo | Resultado |
-|---|---|---|---|
-| OpenFGA | CLI `openfga/cli` | `fga model test --tests store.fga.yaml` | 60 de 60 checagens |
-| SpiceDB | `zed` v1.2.1 | `zed validate cenario.yaml` | 60 asserções, sem erro |
-| OPA | 1.23.2 | `opa test . -v` | 60 de 60 testes |
-| Cedar | CLI 4.15.0 | `cedar validate` e `cedar authorize` | Políticas válidas contra o schema; 60 de 60 decisões |
+Este guia mostra quatro desses motores resolvendo o mesmo cenário da trilha. Primeiro, como cada um pensa. Depois, a mesma regra escrita nos quatro, as armadilhas que só aparecem rodando, e como testar. Os arquivos completos, que passaram nos 60 casos do gabarito em cada ferramenta, ficam no apêndice.
 
 > **Elenco e cenário:** os quatro guias da trilha usam a mesma empresa fictícia, a **Sunny**, e as mesmas pessoas. Quando um exemplo fala de pedidos de Compras ou dos Documentos A a D, é sempre esta organização.
 
@@ -46,9 +41,279 @@ flowchart LR
 
 *A pasta Projetos contém os Documentos A e B; a pasta Financeiro, os Documentos C e D. Personagens de passagem (Usopp, Chopper, Caio) só aparecem nos casos cabeludos, para criar a situação que quebra a regra. O Usopp também representa a **Merry**, outra organização cliente do mesmo portal.*
 
-## 1. O gabarito: 60 casos
+## 1. Onde a regra mora
 
-São 5 pessoas × 4 documentos × 3 ações (administrar, editar, ler). A matriz abaixo é o oráculo de todos os testes deste guia. **A** = administra, **E** = edita, **L** = lê, **—** = nada.
+O [guia de conceitos](../controle-de-acesso-conceitos/) separa duas peças: o **PEP**, que fica no caminho da requisição e aplica a decisão, e o **PDP**, que decide. Um motor de política é um PDP pronto. A aplicação pergunta; o motor responde com base num modelo e em dados.
+
+```mermaid
+flowchart LR
+  U["Nami pede o Documento D"] --> PEP["PEP: a rota da API"]
+  PEP -->|"Nami pode ler o D?"| PDP["Motor de política"]
+  M["Modelo ou política"] --> PDP
+  D["Dados: grupos, pastas, bloqueios"] --> PDP
+  PDP -->|"Não"| PEP
+  PEP --> R["403"]
+```
+
+*O PEP não sabe por que a Nami não pode. Ele só pergunta e obedece. Toda a lógica está no modelo e nos dados.*
+
+**O que se ganha:** a regra fica num lugar só, com versão; dá para testá-la como código; e a mesma decisão vale para a tela, a API e a exportação. **O que se perde:** uma chamada a mais em cada requisição, e um sistema a mais para manter consistente com os dados de origem.
+
+---
+
+## 2. Duas famílias de motor
+
+Os quatro motores respondem a mesma pergunta, mas guardam coisas diferentes.
+
+| | OpenFGA e SpiceDB | OPA e Cedar |
+|---|---|---|
+| O que o motor guarda | **Relações** (tuplas): "Nami é membro de Finanças", "D está na pasta Financeiro" | **Políticas**: regras que avaliam os dados de cada pergunta |
+| De onde vêm os dados | Do próprio motor: a aplicação grava as tuplas nele | Da requisição: a aplicação manda os dados junto, ou o motor os recebe carregados |
+| O modelo descreve | Tipos e como uma relação deriva de outra | Condições sobre quem pede, o quê e o recurso |
+| Pergunta natural | "Quem pode ver o D?" e "o que a Nami pode ver?" | "Esta requisição pode passar?" |
+| Inspiração | Zanzibar, do Google | OPA: linguagem geral de políticas. Cedar: linguagem de autorização com schema |
+
+```mermaid
+flowchart TB
+  subgraph R["Guardam relações"]
+    T["Tuplas gravadas no motor"] --> G["Grafo de relações"]
+    G --> C1["Check: percorre o grafo"]
+  end
+  subgraph P["Avaliam políticas"]
+    I["Dados enviados na pergunta"] --> E["Regras"]
+    E --> C2["Decisão sobre aqueles dados"]
+  end
+```
+
+*Nos motores que guardam relações, esquecer de gravar uma tupla muda a decisão. Nos que avaliam políticas, esquecer de mandar um atributo muda a decisão. São defeitos diferentes, e por isso os testes também.* [Zanzibar](https://www.usenix.org/conference/atc19/presentation/pang) · [OPA — Policy Language](https://www.openpolicyagent.org/docs/policy-language) · [Cedar — How authorization works](https://docs.cedarpolicy.com/auth/authorization.html)
+
+---
+
+## 3. Uma regra, quatro jeitos
+
+A regra: **a Nami herda leitura do Financeiro, mas está bloqueada no Documento D**. Estes são os trechos que a implementam em cada motor, tirados dos arquivos que passaram nos testes.
+
+**OpenFGA.** A permissão de decisão repete a herança e tira o bloqueio com `but not`. O bloqueio é uma tupla.
+
+```text
+define viewer: [user, group#member] or editor or viewer from parent
+define can_view: viewer but not blocked
+
+tupla: user:nami  blocked  document:d
+```
+
+**SpiceDB.** A mesma ideia, com outra sintaxe: `+` é união, `-` é exclusão, `->` segue uma relação.
+
+```text
+permission is_viewer = viewer + is_editor + parent->is_viewer
+permission can_view  = is_viewer - blocked
+
+relação: document:d#blocked@user:nami
+```
+
+**OPA (Rego).** A política calcula o nível que chega à pessoa e nega se ela estiver na lista de bloqueios. Os bloqueios vêm nos dados.
+
+```text
+bloqueado if sprintf("user:%s", [input.user]) in data.bloqueios[doc]
+
+allow if {
+	not bloqueado
+	nivel_efetivo >= nivel_acao[input.action]
+}
+```
+
+**Cedar.** Um `permit` libera Finanças na pasta, e um `forbid` separado tira o bloqueado. No Cedar, um `forbid` que se aplica vence qualquer `permit`.
+
+```text
+permit (
+  principal in Group::"financas",
+  action in [Action::"edit", Action::"view"],
+  resource in Folder::"financeiro"
+);
+
+forbid (principal, action, resource is Document)
+when { resource.blocked.contains(principal) };
+```
+
+| | Onde mora a exceção | Alcance |
+|---|---|---|
+| OpenFGA | Em cada relação de decisão (`can_*`) | Só na relação em que foi escrita |
+| SpiceDB | Em cada permissão (`can_*`) | Só na permissão em que foi escrita |
+| OPA | Na regra `allow` | Onde a regra a consultar |
+| Cedar | Num `forbid` à parte | Em toda ação e recurso que ele alcança |
+
+*A última coluna é a origem de metade das armadilhas da seção 5: a exceção do OpenFGA e do SpiceDB é **local**; a do Cedar é **global**.*
+
+---
+
+## 4. Como cada um decide "Nami pode ler o D?"
+
+**OpenFGA e SpiceDB** percorrem o grafo de relações até achar um caminho, e depois aplicam a exclusão.
+
+```mermaid
+sequenceDiagram
+    participant A as Aplicação
+    participant M as OpenFGA ou SpiceDB
+    A->>M: Check: nami, can_view, document:d
+    M->>M: viewer? D está em Financeiro
+    M->>M: Financeiro dá editor aos membros de Finanças
+    M->>M: Nami é membro de Finanças: viewer = sim
+    M->>M: blocked? há a tupla nami blocked d
+    M-->>A: can_view = não
+```
+
+**OPA** recebe a pergunta e os dados, e calcula.
+
+```mermaid
+sequenceDiagram
+    participant A as Aplicação
+    participant O as OPA
+    A->>O: input: nami, d, can_view
+    O->>O: sujeitos = nami e os grupos dela
+    O->>O: concessões em D ou em Financeiro: editor (nível 2)
+    O->>O: bloqueado: nami está em bloqueios de D
+    O-->>A: allow = false
+```
+
+**Cedar** avalia todas as políticas para a requisição e combina.
+
+```mermaid
+sequenceDiagram
+    participant A as Aplicação
+    participant C as Cedar
+    A->>C: principal nami, ação view, recurso D, entidades
+    C->>C: permit de Finanças se aplica
+    C->>C: forbid do bloqueio se aplica
+    C-->>A: Deny (forbid vence permit)
+```
+
+*Os três respondem "não". O caminho até o "não" é que muda, e cada caminho tem o seu ponto frágil.*
+
+---
+
+## 5. As armadilhas: preveja, depois veja
+
+Cada armadilha abaixo foi provocada nas ferramentas reais. O laboratório reproduz o efeito no cenário; o texto diz o que a ferramenta respondeu.
+
+### 5.1 OpenFGA e SpiceDB: a exceção é local
+
+A Nami continua `viewer` do D: o bloqueio só existe em `can_view`. Se o PEP perguntar a relação intermediária, ela passa.
+
+**Preveja:** na variante com defeito, o PEP pergunta `viewer`. A Nami lê o D?
+
+```lab
+{"title":"Exclusão local: qual relação o PEP pergunta","start":"certo","variants":[{"id":"certo","label":"Regra certa","model":{"schemaVersion":1,"title":"Regra certa","description":"O PEP pergunta can_view, a relação que tem \"but not blocked\".","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"group","label":"Grupo","color":"#9876BD","icon":"users"},{"id":"folder","label":"Pasta","color":"#C8A259","icon":"folder"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"member","source":["user","group"],"target":["group"],"label":"membro","sourceRelation":["member"]},{"id":"editor","source":["user","group"],"target":["folder","document"],"label":"editor","sourceRelation":["member"]},{"id":"viewer","source":["user","group"],"target":["folder","document"],"label":"leitor","sourceRelation":["member"]},{"id":"parent","source":["folder"],"target":["document"],"label":"contém"},{"id":"blocked","source":["user"],"target":["document"],"label":"bloqueado","style":"dashed"}],"entities":[{"id":"nami","type":"user","label":"Nami"},{"id":"financas","type":"group","label":"Finanças"},{"id":"financeiro","type":"folder","label":"Financeiro"},{"id":"doc_c","type":"document","label":"Documento C"},{"id":"doc_d","type":"document","label":"Documento D"}],"relations":[{"id":"nami-member-financas","type":"member","source":"nami","target":"financas"},{"id":"financas.member-editor-financeiro","type":"editor","source":"financas","target":"financeiro","sourceRelation":"member"},{"id":"financeiro-parent-doc_c","type":"parent","source":"financeiro","target":"doc_c"},{"id":"financeiro-parent-doc_d","type":"parent","source":"financeiro","target":"doc_d"},{"id":"nami-blocked-doc_d","type":"blocked","source":"nami","target":"doc_d"}],"rules":{"types":{"folder":{"editor":"direct","viewer":{"union":["direct",{"computed":"editor"}]}},"document":{"editor":{"union":["direct",{"from":"parent","relation":"editor"}]},"viewer":{"union":["direct",{"computed":"editor"},{"from":"parent","relation":"viewer"}]},"can_view":{"exclusion":[{"computed":"viewer"},{"computed":"blocked"}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","group","folder","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["can_view"],"display":"all","labels":{"can_view":"Lê (can_view)"}}]}},{"id":"defeito","label":"Defeito montado","model":{"schemaVersion":1,"title":"Defeito montado","description":"O PEP pergunta viewer, a relação intermediária. O bloqueio não está nela.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"group","label":"Grupo","color":"#9876BD","icon":"users"},{"id":"folder","label":"Pasta","color":"#C8A259","icon":"folder"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"member","source":["user","group"],"target":["group"],"label":"membro","sourceRelation":["member"]},{"id":"editor","source":["user","group"],"target":["folder","document"],"label":"editor","sourceRelation":["member"]},{"id":"viewer","source":["user","group"],"target":["folder","document"],"label":"leitor","sourceRelation":["member"]},{"id":"parent","source":["folder"],"target":["document"],"label":"contém"},{"id":"blocked","source":["user"],"target":["document"],"label":"bloqueado","style":"dashed"}],"entities":[{"id":"nami","type":"user","label":"Nami"},{"id":"financas","type":"group","label":"Finanças"},{"id":"financeiro","type":"folder","label":"Financeiro"},{"id":"doc_c","type":"document","label":"Documento C"},{"id":"doc_d","type":"document","label":"Documento D"}],"relations":[{"id":"nami-member-financas","type":"member","source":"nami","target":"financas"},{"id":"financas.member-editor-financeiro","type":"editor","source":"financas","target":"financeiro","sourceRelation":"member"},{"id":"financeiro-parent-doc_c","type":"parent","source":"financeiro","target":"doc_c"},{"id":"financeiro-parent-doc_d","type":"parent","source":"financeiro","target":"doc_d"},{"id":"nami-blocked-doc_d","type":"blocked","source":"nami","target":"doc_d"}],"rules":{"types":{"folder":{"editor":"direct","viewer":{"union":["direct",{"computed":"editor"}]}},"document":{"editor":{"union":["direct",{"from":"parent","relation":"editor"}]},"viewer":{"union":["direct",{"computed":"editor"},{"from":"parent","relation":"viewer"}]},"can_view":{"exclusion":[{"computed":"viewer"},{"computed":"blocked"}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","group","folder","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["viewer"],"display":"all","labels":{"viewer":"Lê (viewer)"}}]}}]}
+```
+
+Nas ferramentas, o teste com as relações intermediárias da Nami no D passou com `editor: true`, `viewer: true`, `can_edit: false` e `can_view: false`, no OpenFGA e no SpiceDB.
+
+**Para testar:** inclua na suíte uma asserção que prove que a relação intermediária é verdadeira e a de decisão é falsa. Ela documenta qual relação o PEP deve perguntar.
+
+### 5.2 SpiceDB: a precedência dos operadores
+
+No SpiceDB, `+` (união) é calculado antes de `&` e `-`. [SpiceDB — Schema](https://authzed.com/docs/spicedb/concepts/schema) Quem escreve `admin - blocked + editor` querendo "admins não bloqueados, mais os editores" recebe `admin - (blocked + editor)`.
+
+**Preveja:** sem parênteses, quem perde o acesso: o admin bloqueado ou o editor?
+
+```lab
+{"title":"SpiceDB: admin - blocked + editor","start":"certo","variants":[{"id":"certo","label":"Regra certa","model":{"schemaVersion":1,"title":"Regra certa","description":"O que se queria dizer: (admin - blocked) + editor.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"admin","source":["user"],"target":["document"],"label":"admin"},{"id":"editor","source":["user"],"target":["document"],"label":"editor"},{"id":"blocked","source":["user"],"target":["document"],"label":"bloqueado","style":"dashed"}],"entities":[{"id":"adm","type":"user","label":"Admin"},{"id":"adm_bloq","type":"user","label":"Admin bloqueado"},{"id":"probe","type":"user","label":"Só editor (probe)"},{"id":"doc_c","type":"document","label":"Documento C"}],"relations":[{"id":"adm-admin-doc_c","type":"admin","source":"adm","target":"doc_c"},{"id":"adm_bloq-admin-doc_c","type":"admin","source":"adm_bloq","target":"doc_c"},{"id":"adm_bloq-blocked-doc_c","type":"blocked","source":"adm_bloq","target":"doc_c"},{"id":"probe-editor-doc_c","type":"editor","source":"probe","target":"doc_c"}],"rules":{"types":{"document":{"admin":"direct","editor":"direct","prec_test":{"union":[{"exclusion":[{"computed":"admin"},{"computed":"blocked"}]},{"computed":"editor"}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["prec_test"],"display":"all","labels":{"prec_test":"prec_test"}}]}},{"id":"defeito","label":"Defeito montado","model":{"schemaVersion":1,"title":"Defeito montado","description":"O que o SpiceDB calcula sem parênteses: admin - (blocked + editor). Conferido com zed validate.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"admin","source":["user"],"target":["document"],"label":"admin"},{"id":"editor","source":["user"],"target":["document"],"label":"editor"},{"id":"blocked","source":["user"],"target":["document"],"label":"bloqueado","style":"dashed"}],"entities":[{"id":"adm","type":"user","label":"Admin"},{"id":"adm_bloq","type":"user","label":"Admin bloqueado"},{"id":"probe","type":"user","label":"Só editor (probe)"},{"id":"doc_c","type":"document","label":"Documento C"}],"relations":[{"id":"adm-admin-doc_c","type":"admin","source":"adm","target":"doc_c"},{"id":"adm_bloq-admin-doc_c","type":"admin","source":"adm_bloq","target":"doc_c"},{"id":"adm_bloq-blocked-doc_c","type":"blocked","source":"adm_bloq","target":"doc_c"},{"id":"probe-editor-doc_c","type":"editor","source":"probe","target":"doc_c"}],"rules":{"types":{"document":{"admin":"direct","editor":"direct","prec_test":{"exclusion":[{"computed":"admin"},{"union":[{"computed":"blocked"},{"computed":"editor"}]}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["prec_test"],"display":"all","labels":{"prec_test":"prec_test"}}]}}]}
+```
+
+O editor perde. No `zed validate`, a asserção `document:c#prec_test@user:probe` passa como `assertFalse` e falha como `assertTrue`. **Para evitar:** parênteses sempre que misturar operadores, ou permissões intermediárias, como `can_view = is_viewer - blocked`.
+
+### 5.3 OPA: os grupos que o grafo não conhece
+
+O `graph.reachable` monta "a pessoa e todos os grupos dela". Mas ele só percorre nós que existem como chave no grafo de filiações. Sem as linhas dos grupos, com listas vazias, as filiações somem.
+
+**Preveja:** no defeito, quem ainda lê alguma coisa?
+
+```lab
+{"title":"Rego: os grupos que o grafo não conhece","start":"certo","variants":[{"id":"certo","label":"Regra certa","model":{"schemaVersion":1,"title":"Regra certa","description":"Os grupos existem como chave no grafo de filiações, e o graph.reachable chega até eles.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"group","label":"Grupo","color":"#9876BD","icon":"users"},{"id":"folder","label":"Pasta","color":"#C8A259","icon":"folder"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"member","source":["user","group"],"target":["group"],"label":"membro","sourceRelation":["member"]},{"id":"editor","source":["user","group"],"target":["folder","document"],"label":"editor","sourceRelation":["member"]},{"id":"viewer","source":["user","group"],"target":["folder","document"],"label":"leitor","sourceRelation":["member"]},{"id":"parent","source":["folder"],"target":["document"],"label":"contém"}],"entities":[{"id":"zoro","type":"user","label":"Zoro"},{"id":"robin","type":"user","label":"Robin"},{"id":"sanji","type":"user","label":"Sanji"},{"id":"devs","type":"group","label":"Devs"},{"id":"auditores","type":"group","label":"Auditores"},{"id":"projetos","type":"folder","label":"Projetos"},{"id":"doc_a","type":"document","label":"Documento A"},{"id":"doc_b","type":"document","label":"Documento B"}],"relations":[{"id":"zoro-member-devs","type":"member","source":"zoro","target":"devs"},{"id":"robin-member-auditores","type":"member","source":"robin","target":"auditores"},{"id":"devs.member-editor-projetos","type":"editor","source":"devs","target":"projetos","sourceRelation":"member"},{"id":"auditores.member-viewer-projetos","type":"viewer","source":"auditores","target":"projetos","sourceRelation":"member"},{"id":"sanji-viewer-doc_b","type":"viewer","source":"sanji","target":"doc_b"},{"id":"projetos-parent-doc_a","type":"parent","source":"projetos","target":"doc_a"},{"id":"projetos-parent-doc_b","type":"parent","source":"projetos","target":"doc_b"}],"rules":{"types":{"folder":{"editor":"direct","viewer":{"union":["direct",{"computed":"editor"}]}},"document":{"editor":{"union":["direct",{"from":"parent","relation":"editor"}]},"viewer":{"union":["direct",{"computed":"editor"},{"from":"parent","relation":"viewer"}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","group","folder","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["editor","viewer"],"display":"all","labels":{"editor":"Edita","viewer":"Lê"}}]}},{"id":"defeito","label":"Defeito montado","model":{"schemaVersion":1,"title":"Defeito montado","description":"Os grupos não aparecem como chave no grafo. O graph.reachable não os percorre: é como se as filiações não existissem.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"group","label":"Grupo","color":"#9876BD","icon":"users"},{"id":"folder","label":"Pasta","color":"#C8A259","icon":"folder"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[{"id":"member","source":["user","group"],"target":["group"],"label":"membro","sourceRelation":["member"]},{"id":"editor","source":["user","group"],"target":["folder","document"],"label":"editor","sourceRelation":["member"]},{"id":"viewer","source":["user","group"],"target":["folder","document"],"label":"leitor","sourceRelation":["member"]},{"id":"parent","source":["folder"],"target":["document"],"label":"contém"}],"entities":[{"id":"zoro","type":"user","label":"Zoro"},{"id":"robin","type":"user","label":"Robin"},{"id":"sanji","type":"user","label":"Sanji"},{"id":"devs","type":"group","label":"Devs"},{"id":"auditores","type":"group","label":"Auditores"},{"id":"projetos","type":"folder","label":"Projetos"},{"id":"doc_a","type":"document","label":"Documento A"},{"id":"doc_b","type":"document","label":"Documento B"}],"relations":[{"id":"devs.member-editor-projetos","type":"editor","source":"devs","target":"projetos","sourceRelation":"member"},{"id":"auditores.member-viewer-projetos","type":"viewer","source":"auditores","target":"projetos","sourceRelation":"member"},{"id":"sanji-viewer-doc_b","type":"viewer","source":"sanji","target":"doc_b"},{"id":"projetos-parent-doc_a","type":"parent","source":"projetos","target":"doc_a"},{"id":"projetos-parent-doc_b","type":"parent","source":"projetos","target":"doc_b"}],"rules":{"types":{"folder":{"editor":"direct","viewer":{"union":["direct",{"computed":"editor"}]}},"document":{"editor":{"union":["direct",{"from":"parent","relation":"editor"}]},"viewer":{"union":["direct",{"computed":"editor"},{"from":"parent","relation":"viewer"}]}}}},"views":[{"id":"graph","kind":"graph","label":"Grafo","direction":"right","layers":["user","group","folder","document"]},{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["editor","viewer"],"display":"all","labels":{"editor":"Edita","viewer":"Lê"}}]}}]}
+```
+
+Só o Sanji, que tem concessão direta. Na primeira execução do teste, os casos permitidos que vinham por grupo falharam todos, e as negações passaram. Uma suíte só com casos negativos teria aprovado a política.
+
+### 5.4 Dado ausente: OPA e Cedar falham para lados opostos
+
+Regra: **devs editam, a menos que suspensos; documentos de sigilo 3 ou mais ficam fora.** O Usopp chega sem o campo `suspenso`, e o Documento E chega sem `sigilo`. O laboratório responde "?" onde falta o dado.
+
+```lab
+{"title":"Dado ausente: o \"?\" que cada motor resolve de um jeito","variants":[{"id":"regra","label":"Devs, a menos que…","model":{"schemaVersion":1,"title":"Devs editam, a menos que suspensos ou sigilo ≥ 3","description":"Quando falta o dado, o laboratório responde \"?\". A tabela abaixo mostra o que cada motor real respondeu.","adapter":"authorization","entityTypes":[{"id":"user","label":"Pessoa","color":"#628CC5","icon":"user"},{"id":"document","label":"Documento","color":"#51936E","icon":"file"}],"relationTypes":[],"entities":[{"id":"zoro","type":"user","label":"Zoro","props":{"dev":true,"suspenso":false}},{"id":"sanji","type":"user","label":"Sanji","props":{"dev":true,"suspenso":true}},{"id":"usopp","type":"user","label":"Usopp (sem \"suspenso\")","props":{"dev":true}},{"id":"doc_a","type":"document","label":"Documento A (sigilo 1)","props":{"sigilo":1}},{"id":"doc_b","type":"document","label":"Documento B (sigilo 5)","props":{"sigilo":5}},{"id":"doc_e","type":"document","label":"Documento E (sem \"sigilo\")","props":{}}],"relations":[],"rules":{"types":{"document":{"can_edit":{"exclusion":[{"when":{"eq":[{"subject":"dev"},true]}},{"union":[{"when":{"eq":[{"subject":"suspenso"},true]}},{"when":{"ge":[{"object":"sigilo"},3]}}]}]}}}},"views":[{"id":"access","kind":"matrix","label":"Matriz de acesso","rows":"user","columns":"document","metric":["can_edit"],"display":"all","labels":{"can_edit":"Edita"}}]}}]}
+```
+
+O "?" é onde cada motor real escolhe um lado:
+
+| Como a regra foi escrita | Pessoa sem `suspenso` | Documento sem `sigilo` |
+|---|---|---|
+| Rego com `not input.user.suspenso` | **Libera**: `not` de algo *undefined* é verdadeiro | — |
+| Rego com `input.user.suspenso == false` | Nega | — |
+| Cedar com `permit … unless { principal.suspenso }` | Nega: a condição dá erro e o `permit` é ignorado | — |
+| Cedar com `forbid … when { resource.sigilo >= 3 }` | — | **Libera**: o `forbid` com erro é ignorado e o `permit` vale |
+
+*Executado no OPA 1.23.2 e na CLI do Cedar 4.15.0. No Cedar, o `validate` com schema recusa a política que lê `sigilo` sem `has`; sem o schema, ela roda e libera.* [OPA — Policy Language](https://www.openpolicyagent.org/docs/policy-language) · [Cedar — Policy validation](https://docs.cedarpolicy.com/policies/validation.html)
+
+| Armadilha | OpenFGA | SpiceDB | OPA | Cedar |
+|---|---|---|---|---|
+| Exceção só onde foi escrita | Sim | Sim | Depende da regra | Não: `forbid` é global |
+| Precedência de operadores | — | `+` antes de `&` e `-` | — | — |
+| Dado ausente | A tupla que falta some com a exceção | Idem; condicional quando falta contexto de *caveat* | `not` libera | `permit` com erro nega; `forbid` com erro libera |
+| Resposta que não é "sim" nem "não" | — | Permissão condicional | *Undefined* sem `default` | Erro nos diagnósticos ao lado da decisão |
+
+*Cada linha é um caso para a suíte do modelo. A última coluna da última linha é o motivo de o PEP tratar qualquer erro como negação.*
+
+---
+
+## 6. Como testar o seu modelo
+
+Os quatro motores têm um jeito nativo de testar o modelo sem subir a aplicação. O roteiro é o mesmo nos quatro:
+
+```steps
+Escreva o gabarito: pessoa, recurso, ação e resultado, inclusive as negações
+Carregue o modelo e os dados de teste no formato da ferramenta
+Escreva uma asserção por célula do gabarito, com verdadeiro ou falso explícito
+Acrescente os casos das armadilhas: relação intermediária, precedência, dado ausente
+Rode no CI a cada mudança do modelo; falhou, o merge não entra
+```
+
+| Ferramenta | Comando | O que ele pega |
+|---|---|---|
+| OpenFGA | `fga model test --tests store.fga.yaml` | Modelo, tuplas e asserções num arquivo; pega herança e exclusão erradas |
+| SpiceDB | `zed validate cenario.yaml` | Schema, relações e `assertTrue`/`assertFalse`; pega precedência e exclusão |
+| OPA | `opa test . -v` e `opa test --coverage` | Um teste por caso; a cobertura mostra as linhas da política que nenhum teste exercitou |
+| Cedar | `cedar validate` e `cedar authorize` | A validação com schema recusa atributo opcional lido sem `has`; o `authorize` responde `ALLOW` ou `DENY` por caso |
+
+> **Atenção:** compare sempre com `true` ou `false` explícito. No Rego, um teste que só exige `allow` deixa passar um resultado *undefined*; e uma suíte só com casos positivos aprova um modelo que libera demais.
+
+Depois de gravar dados, um teste que confere o efeito precisa pedir leitura fresca: `HIGHER_CONSISTENCY` no OpenFGA, `fully_consistent` ou o ZedToken da escrita no SpiceDB. [OpenFGA — Query Consistency](https://openfga.dev/docs/interacting/consistency) · [SpiceDB — Consistency](https://authzed.com/docs/spicedb/concepts/consistency)
+
+---
+
+## 7. Como escolher
+
+```mermaid
+flowchart TD
+  Q1{"A regra depende de quem está ligado a quê: pastas, grupos, compartilhamento?"}
+  Q1 -->|"Sim"| Q2{"Precisa responder também 'o que esta pessoa pode ver?'"}
+  Q2 -->|"Sim"| RB["OpenFGA ou SpiceDB"]
+  Q2 -->|"Não"| Q3
+  Q1 -->|"Não: depende de atributos"| Q3{"A mesma política vale fora da aplicação, em serviços e infraestrutura?"}
+  Q3 -->|"Sim"| OPA["OPA"]
+  Q3 -->|"Não"| Q4{"Quer validar a política contra um schema antes de publicar?"}
+  Q4 -->|"Sim"| CE["Cedar"]
+  Q4 -->|"Não"| OPA
+```
+
+*É um ponto de partida, não um veredito. Nada impede combinar: relações num motor, atributos em outro.*
+
+> **Nota:** não há fonte independente comparando o desempenho dos quatro; os números publicados são dos próprios projetos. Escolha pela forma do problema e pela facilidade de testar o modelo, e meça no seu caso.
+
+Para transformar o modelo em casos de teste do produto, siga para o [guia de testes de autorização](../controle-de-acesso-testes/). Para ver cada falha com o defeito montado, o [laboratório de defeitos](../laboratorio-de-defeitos/).
+
+---
+
+## Apêndice: os arquivos completos
+
+Estes arquivos passaram no teste nativo de cada ferramenta contra o gabarito de 60 casos (5 pessoas × 4 documentos × 3 ações). **A** = administra, **E** = edita, **L** = lê.
 
 | Pessoa | Documento A | Documento B | Documento C | Documento D |
 |---|---|---|---|---|
@@ -58,16 +323,16 @@ São 5 pessoas × 4 documentos × 3 ações (administrar, editar, ler). A matriz
 | Robin | L | L | L | — |
 | Sanji | — | L | — | — |
 
-**23 dos 60 casos são permitidos.** Repare em três células, porque são elas que pegam defeitos:
-- **Nami × D:** ela herda edição do Financeiro e está bloqueada. Testa a exceção.
-- **Zoro × C:** ele lê como auditor, mas não edita. Testa a separação entre os dois grupos dele.
-- **Sanji × B:** concessão direta, sem grupo. Testa o caminho mais curto.
+*23 dos 60 casos são permitidos. As 37 negações também entram nos testes: é nelas que um modelo que libera demais aparece.*
 
-Um teste que confira só as células permitidas não pega um modelo que libera demais. Por isso os quatro arquivos abaixo conferem as 60, inclusive as 37 negações.
+| Ferramenta | Versão testada | Resultado |
+|---|---|---|
+| OpenFGA | CLI `openfga/cli` | 60 de 60 checagens |
+| SpiceDB | `zed` v1.2.1 | 60 asserções, sem erro |
+| OPA | 1.23.2 | 60 de 60 testes |
+| Cedar | CLI 4.15.0 | Políticas válidas contra o schema; 60 de 60 decisões |
 
-## 2. OpenFGA
-
-O modelo, em DSL `schema 1.1`. Cada relação de decisão (`can_*`) repete a exclusão do bloqueio:
+### OpenFGA
 
 ```text
 model
@@ -97,7 +362,7 @@ type document
     define can_view: viewer but not blocked
 ```
 
-O arquivo de teste junta o modelo, as tuplas do cenário e as asserções. Aqui, as tuplas completas e o começo da seção de testes (as outras pessoas seguem o mesmo formato, até cobrir as 60 células): [OpenFGA — Testing Models](https://openfga.dev/docs/modeling/testing)
+O arquivo de teste, com as tuplas completas e o começo das asserções; as outras células seguem o mesmo formato. [OpenFGA — Testing Models](https://openfga.dev/docs/modeling/testing)
 
 ```yaml
 name: cenario-da-trilha
@@ -128,25 +393,13 @@ tests:
         assertions: { can_admin: true, can_edit: true, can_view: true }
       - user: user:nami
         object: document:d
-        assertions: { can_admin: false, can_edit: false, can_view: false }
+        assertions: { editor: true, viewer: true, can_admin: false, can_edit: false, can_view: false }
       - user: user:zoro
         object: document:c
         assertions: { can_admin: false, can_edit: false, can_view: true }
 ```
 
-**A armadilha da exclusão local.** Acrescente ao teste uma checagem das relações intermediárias da Nami no D. Ela passa com `editor: true` e `viewer: true`, porque o `but not` só vale onde foi escrito. É o caso que prova que o PEP precisa perguntar `can_view`, nunca `viewer`.
-
-```yaml
-      - user: user:nami
-        object: document:d
-        assertions: { editor: true, viewer: true, can_edit: false, can_view: false }
-```
-
-**Consistência.** Logo depois de gravar uma tupla, um teste que confere o efeito deve pedir `HIGHER_CONSISTENCY`; o padrão, `MINIMIZE_LATENCY`, pode responder do cache. [OpenFGA — Query Consistency](https://openfga.dev/docs/interacting/consistency)
-
-## 3. SpiceDB
-
-No SpiceDB, relações (`relation`) guardam tuplas e permissões (`permission`) calculam. O arquivo de validação junta schema, relações e asserções: [SpiceDB — Schema](https://authzed.com/docs/spicedb/concepts/schema)
+### SpiceDB
 
 ```yaml
 schema: |-
@@ -206,23 +459,9 @@ assertions:
     - "document:a#can_view@user:sanji"
 ```
 
-*Trecho das asserções: o arquivo testado lista as 23 permissões em `assertTrue` e as 37 negações em `assertFalse`. As duas linhas `is_*` da Nami mostram a mesma exclusão local do OpenFGA.*
+*Trecho das asserções: o arquivo completo lista as 23 permissões em `assertTrue` e as 37 negações em `assertFalse`.*
 
-**A armadilha da precedência.** No SpiceDB, a união (`+`) é calculada antes da interseção (`&`) e da exclusão (`-`). [SpiceDB — Schema](https://authzed.com/docs/spicedb/concepts/schema) Quem escreve `admin - blocked + editor` querendo dizer "admins não bloqueados, mais os editores" recebe outra coisa. O teste usou uma pessoa de sonda, `probe`, que é só `editor` do Documento C:
-
-```text
-permission prec_test = admin - blocked + editor
-relationship: document:c#editor@user:probe
-assertFalse: "document:c#prec_test@user:probe"
-```
-
-O `zed validate` passa com `assertFalse` e falha com `assertTrue`. A expressão é lida como `admin - (blocked + editor)`: o editor foi parar dentro da exclusão e perdeu o acesso. A regra prática é usar parênteses sempre que misturar operadores, ou separar em permissões intermediárias, como `can_edit = is_editor - blocked` acima.
-
-**Consistência.** Para conferir um efeito logo depois de uma escrita, use `fully_consistent` ou o ZedToken devolvido pela escrita (`at_least_as_fresh`). As consultas, por padrão, usam `minimize_latency`. [SpiceDB — Consistency](https://authzed.com/docs/spicedb/concepts/consistency)
-
-## 4. OPA e Rego
-
-A política calcula um nível efetivo (ler = 1, editar = 2, administrar = 3) a partir das concessões que alcançam a pessoa, direto ou por grupo, no documento ou na pasta dele:
+### OPA
 
 ```text
 package authz
@@ -252,8 +491,6 @@ allow if {
 }
 ```
 
-Os dados (`data.json`):
-
 ```json
 {
   "membro_de": {
@@ -281,7 +518,7 @@ Os dados (`data.json`):
 }
 ```
 
-E um teste por célula, no formato abaixo. Cada teste compara com `true` ou `false` de forma explícita, para que um resultado *undefined* também reprove. [OPA — Policy Testing](https://www.openpolicyagent.org/docs/policy-testing)
+Um teste por célula, sempre com o valor explícito. [OPA — Policy Testing](https://www.openpolicyagent.org/docs/policy-testing)
 
 ```text
 package authz_test
@@ -297,18 +534,14 @@ test_zoro_c_can_view if {
 }
 ```
 
-**A armadilha do `graph.reachable`.** Repare nas quatro linhas de grupos com listas vazias no `membro_de`. Sem elas, o `graph.reachable` não percorre os grupos, porque só visita nós que existem como chave no grafo. Na primeira execução, sem essas linhas, os 23 testes de casos permitidos falharam: as permissões sumiram, e só as negações passavam. Uma política que "parece certa" e um conjunto de testes só com casos positivos de concessão direta não mostrariam isso.
-
-**A armadilha do `not`.** Duas formas de escrever "devs, a menos que suspensos", testadas com uma pessoa **sem** o campo `suspenso`:
+As duas formas de "a menos que suspensos" da seção 5.4, com os testes que passaram:
 
 ```text
 package neg
 
 a if { input.user.dev; not input.user.suspenso }
 b if { input.user.dev; input.user.suspenso == false }
-```
 
-```text
 package neg_test
 
 import data.neg
@@ -317,13 +550,7 @@ test_a_libera_sem_campo if { neg.a with input as {"user": {"dev": true}} }
 test_b_nega_sem_campo if { not neg.b with input as {"user": {"dev": true}} }
 ```
 
-Os dois testes passam: a regra `a` **libera** quem não tem o campo, porque `not` de algo *undefined* é verdadeiro; a regra `b` exige o valor explícito e nega.
-
-Para ver quais linhas da política os testes exercitaram, use `opa test --coverage`.
-
-## 5. Cedar
-
-O schema declara os tipos e os atributos. `suspenso?` e `sigilo?` são opcionais, e é isso que torna a validação útil:
+### Cedar
 
 ```text
 entity Group in [Group];
@@ -332,8 +559,6 @@ entity Folder;
 entity Document in [Folder] { blocked: Set<User>, sigilo?: Long };
 action view, edit, admin appliesTo { principal: User, resource: Document };
 ```
-
-As políticas do cenário: sete `permit` e um `forbid`.
 
 ```text
 permit (principal in Group::"admins", action in [Action::"admin", Action::"edit", Action::"view"], resource in Folder::"projetos");
@@ -349,7 +574,7 @@ forbid (principal, action, resource is Document)
 when { resource.blocked.contains(principal) };
 ```
 
-As entidades ligam pessoas a grupos e documentos a pastas. Trecho:
+Trecho das entidades, que ligam pessoas a grupos e documentos a pastas:
 
 ```json
 [
@@ -357,8 +582,6 @@ As entidades ligam pessoas a grupos e documentos a pastas. Trecho:
   {"uid": {"type": "Document", "id": "d"}, "attrs": {"blocked": [{"__entity": {"type": "User", "id": "nami"}}]}, "parents": [{"type": "Folder", "id": "financeiro"}]}
 ]
 ```
-
-Os comandos: primeiro a validação, depois uma decisão por caso. [Cedar — Policy validation](https://docs.cedarpolicy.com/policies/validation.html)
 
 ```text
 cedar validate --schema schema.cedarschema --policies policies.cedar
@@ -368,57 +591,16 @@ cedar authorize --schema schema.cedarschema --policies policies.cedar \
   -l 'User::"nami"' -a 'Action::"view"' -r 'Document::"d"'
 ```
 
-A saída de `authorize` é `ALLOW` ou `DENY`. O teste lê essa palavra e compara com a linha do gabarito; um laço sobre os 60 casos fecha a matriz.
-
-**A armadilha do `forbid` com erro.** Com esta política e o Documento A **sem** `sigilo`:
+As duas políticas da seção 5.4:
 
 ```text
-permit (principal in Group::"devs", action in [Action::"edit", Action::"view"], resource in Folder::"projetos");
-
-// Intenção: ninguém mexe em documento sigiloso.
+// forbid com erro: o Documento A não tem sigilo
 forbid (principal, action, resource) when { resource.sigilo >= 3 };
-```
 
-| Comando | Resultado |
-|---|---|
-| `authorize` do Zoro editando o B (`sigilo = 5`) | `DENY` |
-| `authorize` do Zoro editando o A (sem `sigilo`) | `ALLOW`, com o erro do `forbid` nos diagnósticos |
-| `validate` com o schema | Recusa a política: `sigilo` é opcional e é lido sem checagem; sugere `resource has sigilo && …` |
-
-O `forbid` que dá erro é ignorado, e o `permit` libera. A correção é a validação no pipeline e um PEP que trate erro nos diagnósticos como negação. [Cedar — How authorization works](https://docs.cedarpolicy.com/auth/authorization.html)
-
-**A armadilha do `unless`.** A mesma regra "devs, a menos que suspensos", agora em Cedar, com o Zoro sem o atributo `suspenso`:
-
-```text
+// permit com erro: o Zoro não tem suspenso
 permit (principal in Group::"devs", action == Action::"edit", resource in Folder::"projetos")
 unless { principal.suspenso };
 ```
-
-O resultado é `DENY`: a condição dá erro, e um `permit` com erro também é ignorado. É o lado oposto do Rego com `not`. A mesma intenção, escrita nas duas linguagens, falha para lados contrários quando falta o dado.
-
-## 6. As armadilhas, lado a lado
-
-| Armadilha | OpenFGA | SpiceDB | OPA/Rego | Cedar |
-|---|---|---|---|---|
-| Exceção só onde foi escrita | `but not` local à relação | `-` local à permissão | Depende de como o `deny` entra no `allow` | `forbid` é global |
-| Precedência de operadores | — | `+` antes de `&` e `-`: `a - b + c` é `a - (b + c)` | — | — |
-| Dado ausente | A tupla que falta some com a exceção | Idem; condicional quando falta contexto de *caveat* | `not` de *undefined* libera | `permit` com erro não vale; `forbid` com erro também não |
-| Resultado não binário | — | Permissão condicional | *Undefined* sem `default` | Diagnósticos de erro ao lado de `ALLOW` |
-| Proteção nativa | `fga model test` | `zed validate` | `opa test`, `--coverage` | `validate` com schema |
-
-*Cada linha é um caso que vale entrar na suíte do modelo, antes de qualquer teste de interface.*
-
-## 7. Como escolher
-
-| Se o problema é… | Olhe primeiro para | Por quê |
-|---|---|---|
-| Compartilhamento, pastas, hierarquias, "quem pode ver isto?" em grande volume | OpenFGA ou SpiceDB | O modelo de tuplas do Zanzibar resolve herança e listagem |
-| Regras sobre atributos da requisição, em vários serviços e na infraestrutura | OPA | Linguagem geral, dados de entrada livres |
-| Políticas de aplicação que precisam ser revisadas, validadas e analisadas | Cedar | Schema, validação e verificação formal das propriedades |
-
-> **Nota:** não há fonte independente comparando o desempenho das quatro ferramentas; os números publicados são dos próprios projetos. Escolha pela forma do problema e pela capacidade de testar o modelo, e meça no seu caso.
-
-Para transformar estes arquivos em casos de teste do produto, volte ao [guia de testes de autorização](../controle-de-acesso-testes/).
 
 ## Referências
 
