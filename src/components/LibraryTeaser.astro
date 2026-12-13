@@ -1,31 +1,32 @@
 ---
 // Library na home: carrossel de cards pequenos com os materiais da biblioteca.
 import Carousel from './Carousel.astro';
+import LibraryPoster from './LibraryPoster.astro';
 import MiniCard from './MiniCard.astro';
-import { accessEncyclopedia, actionOf, isAccessGuide, libraryItems } from '../utils/library';
+import { actionOf, encyclopediaPosters, isAccessGuide, libraryItems } from '../utils/library';
 import { langOf, link } from '../i18n';
 import { ui } from '../i18n/ui';
 
 const lang = langOf(Astro.currentLocale);
 const t = ui(lang);
 const materials = await libraryItems(lang);
-const encyclopedia = accessEncyclopedia.copy[lang];
+const posters = encyclopediaPosters(lang, materials.some(({ entry }) => isAccessGuide(entry)));
 const items = materials.filter(({ entry }) => !isAccessGuide(entry)).map((item) => ({
   slug: item.slug,
   title: item.entry.data.title,
   description: item.entry.data.description,
   category: item.entry.data.category,
   action: actionOf(item, lang),
+  poster: undefined as (typeof posters)[number] | undefined,
 }));
-if (materials.some(({ entry }) => isAccessGuide(entry))) {
-  items.unshift({
-    slug: accessEncyclopedia.path,
-    title: accessEncyclopedia.title,
-    description: encyclopedia.description,
-    category: encyclopedia.kind,
-    action: { href: link(lang, accessEncyclopedia.path), label: encyclopedia.action, external: false, download: false },
-  });
-}
+items.unshift(...posters.map((poster) => ({
+  slug: poster.theme,
+  title: poster.title,
+  description: poster.description,
+  category: '',
+  action: null,
+  poster,
+})));
 ---
 
 <section class="teaser" aria-labelledby="library-title">
@@ -48,7 +49,7 @@ if (materials.some(({ entry }) => isAccessGuide(entry))) {
     >
       {(v: (typeof items)[number], clone: boolean) => {
         const { action } = v;
-        return (
+        return v.poster ? <LibraryPoster {...v.poster} clone={clone} /> : (
           <MiniCard
             href={action?.href}
             external={action?.external}

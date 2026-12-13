@@ -41,3 +41,31 @@ export const accessEncyclopedia = {
 
 export const isAccessGuide = (entry: LibraryItem) =>
   entry.data.category === accessEncyclopedia.title;
+
+export function encyclopediaPosters(lang: Lang, hasAccessGuides: boolean) {
+  const copy = accessEncyclopedia.copy[lang];
+  const upcoming = {
+    en: [
+      ['The whole system under test', 'Validate end-to-end workflows, integrations and business rules.'],
+      ['The art of choosing what to test', 'Test design techniques with examples.'],
+      ['Every component on trial', 'Validate states, interactions and accessibility.'],
+    ],
+    'pt-br': [
+      ['O sistema inteiro em teste', 'Validação de fluxos de ponta a ponta, integrações e regras de negócio.'],
+      ['A arte de escolher o que testar', 'Técnicas de teste com exemplos práticos.'],
+      ['Cada componente sob lupa', 'Validação de estados, interações e acessibilidade.'],
+    ],
+    es: [
+      ['El sistema entero a prueba', 'Validación de flujos de extremo a extremo, integraciones y reglas de negocio.'],
+      ['El arte de elegir qué probar', 'Técnicas de prueba con ejemplos prácticos.'],
+      ['Cada componente bajo la lupa', 'Valida estados, interacciones y accesibilidad.'],
+    ],
+  }[lang];
+  const soon = ui(lang).projects.comingSoon;
+  return [
+    ...(hasAccessGuides ? [{ theme: 'access', title: accessEncyclopedia.title, description: copy.description, href: link(lang, accessEncyclopedia.path), label: copy.action }] : []),
+    ...['system', 'tests', 'components'].map((theme, index) => ({
+      theme, title: upcoming[index][0], description: upcoming[index][1], href: undefined, label: soon,
+    })),
+  ];
+}

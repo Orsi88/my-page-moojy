@@ -1,0 +1,113 @@
+---
+interface Props {
+  theme: string;
+  title: string;
+  description: string;
+  label: string;
+  href?: string;
+  clone?: boolean;
+}
+const { theme, title, description, label, href, clone } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<Tag class:list={['poster', theme]} href={href} tabindex={clone && href ? -1 : undefined}>
+  <span class="art" aria-hidden="true"></span>
+  <span class="title">{title}</span>
+  <span class="description">{description}</span>
+  <span class="label">{label}{href && <span aria-hidden="true"> &rarr;</span>}</span>
+</Tag>
+
+<style>
+  .poster {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    height: 100%;
+    min-width: 0;
+    padding: clamp(0.9rem, 2vw, 1.4rem);
+    border: 1px solid #fff3;
+    border-radius: var(--radius);
+    color: #fff9eb;
+    background: var(--poster-bg);
+    text-decoration: none;
+  }
+  .access { --poster-bg: #111a31; --ink: #ffdc93; }
+  .system { --poster-bg: #102e29; --ink: #a6e4c0; }
+  .tests { --poster-bg: #392044; --ink: #e8bbff; }
+  .components { --poster-bg: #432118; --ink: #ffb693; }
+
+  .art {
+    display: grid;
+    place-items: center;
+    height: clamp(6.5rem, 12vw, 10rem);
+    border-bottom: 1px solid #fff4;
+    margin-bottom: 0.35rem;
+    overflow: hidden;
+  }
+  .art::before {
+    content: '';
+    width: 4.4rem;
+    height: 4.4rem;
+    border: 1px solid var(--ink);
+  }
+  .access .art {
+    background: radial-gradient(ellipse at 50% 100%, #735e46, transparent 56%);
+  }
+  .access .art::before {
+    width: 2.7rem;
+    height: 4.6rem;
+    background: linear-gradient(80deg, #2a2633 55%, var(--ink) 56%);
+    box-shadow: 0.8rem 0.2rem 2rem #ffdc9360;
+    transform: skewY(-8deg);
+  }
+  .system .art::before {
+    width: 6rem;
+    height: 3.5rem;
+    border: 0;
+    background: radial-gradient(circle, var(--ink) 3px, transparent 4px) left / 0.9rem 100% no-repeat,
+      radial-gradient(circle, var(--ink) 3px, transparent 4px) right / 0.9rem 100% no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 85% 1px no-repeat,
+      linear-gradient(var(--poster-bg), var(--poster-bg)) center / 1.8rem 1.8rem no-repeat;
+  }
+  .system .art::after {
+    content: '';
+    grid-area: 1 / 1;
+    width: 1.8rem;
+    height: 1.8rem;
+    border: 1px solid var(--ink);
+    background: var(--poster-bg);
+    transform: rotate(45deg);
+  }
+  .system .art::before { grid-area: 1 / 1; }
+  .tests .art::before {
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 0.6rem var(--poster-bg), inset 0 0 0 0.7rem var(--ink),
+      inset 0 0 0 1.3rem var(--poster-bg), inset 0 0 0 1.4rem var(--ink);
+  }
+  .components .art::before {
+    width: 3.1rem;
+    height: 3.1rem;
+    transform: rotate(45deg);
+    box-shadow: 0.45rem 0.45rem var(--poster-bg), 0.52rem 0.52rem var(--ink),
+      0.9rem 0.9rem var(--poster-bg), 0.97rem 0.97rem var(--ink);
+  }
+  .title {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .description { font-size: 0.9rem; line-height: 1.5; }
+  .label {
+    margin-top: auto;
+    padding-top: 0.6rem;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  a.poster:hover .title { text-decoration: underline; text-underline-offset: 0.15em; }
+  a.poster:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+</style>

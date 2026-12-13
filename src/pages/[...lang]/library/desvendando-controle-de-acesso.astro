@@ -12,7 +12,24 @@ export const getStaticPaths = langParams;
 const lang = langOf(Astro.currentLocale);
 const { title } = accessEncyclopedia;
 const { kind, description } = accessEncyclopedia.copy[lang];
-const t = ui(lang).library;
+const { library: t, projects } = ui(lang);
+const upcoming = {
+  en: [
+    ['From onboarding to offboarding', 'How to grant, review and revoke access when roles change.'],
+    ['Service and agent identities', 'How integrations and agents receive permissions and how to review them.'],
+    ['Auditing access', 'What to log about access decisions and how to review the evidence.'],
+  ],
+  'pt-br': [
+    ['Da entrada ao desligamento', 'Como conceder, revisar e revogar acessos quando as funções mudam.'],
+    ['Identidades de serviços e agentes', 'Como integrações e agentes recebem permissões e como revisá-las.'],
+    ['Auditoria de acesso', 'O que registrar sobre decisões de acesso e como revisar as evidências.'],
+  ],
+  es: [
+    ['Del alta a la baja', 'Cómo conceder, revisar y revocar accesos cuando cambian las funciones.'],
+    ['Identidades de servicios y agentes', 'Cómo reciben permisos las integraciones y los agentes y cómo revisarlos.'],
+    ['Auditoría de acceso', 'Qué registrar sobre las decisiones de acceso y cómo revisar las evidencias.'],
+  ],
+}[lang];
 const guides = (await libraryItems(lang)).filter(({ entry }) => isAccessGuide(entry));
 const tracks = [...new Set(guides.map(({ entry }) => entry.data.track))].sort();
 const steps = {
@@ -44,6 +61,14 @@ const steps = {
         </div>
       </section>
     ))}
+    <section class="track">
+      <h2>{projects.comingSoon}</h2>
+      <div class="cards">
+        {upcoming.map(([title, text]) => (
+          <MiniCard eyebrow={kind} title={title} text={text} action={projects.comingSoon} />
+        ))}
+      </div>
+    </section>
     <p class="dictionary"><a href={link(lang, '/library/dicionario/')}>{glossaryTitle[lang]}</a></p>
   </div>
 </BaseLayout>

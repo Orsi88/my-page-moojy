@@ -3,6 +3,7 @@
 // Sem `href`, vira um card não clicável (ex.: material ainda sem arquivo).
 interface Props {
   href?: string;
+  newspaper?: boolean;
   external?: boolean;
   download?: boolean;
   eyebrow: string;
@@ -14,6 +15,7 @@ interface Props {
 }
 const {
   href,
+  newspaper,
   external,
   download,
   eyebrow,
@@ -27,13 +29,14 @@ const Tag = href ? 'a' : 'div';
 ---
 
 <Tag
-  class:list={['mini', { static: !href }]}
+  class:list={['mini', { static: !href, newspaper }]}
   href={href}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
   download={download ? '' : undefined}
   tabindex={clone && href ? -1 : undefined}
 >
+  {newspaper && <span class="edition">Moojy Articles</span>}
   <span class="eyebrow">{eyebrow}</span>
   <span class="title">{title}</span>
   <span class="text">{text}</span>
@@ -128,5 +131,64 @@ const Tag = href ? 'a' : 'div';
   }
   a.mini:hover svg {
     transform: translateX(3px);
+  }
+
+  .newspaper {
+    --ink: #231d19;
+    --stamp: #782f38;
+    --paper: #f5ecdc;
+    position: relative;
+    min-height: 17rem;
+    padding: clamp(1.05rem, 2.7vw, 1.8rem);
+    padding-inline-start: clamp(3.75rem, 6vw, 5.1rem);
+    gap: 0.75rem;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid #ae9b84;
+    border-radius: 0.15rem;
+    box-shadow: 0 3px 0 #c5b49c, 0 6px 0 #5c4e44;
+  }
+  a.newspaper:hover { border-color: var(--stamp); }
+  a.newspaper:focus-visible { outline: 2px solid var(--stamp); outline-offset: -5px; }
+
+  .edition {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(2.7rem, 4vw, 3.55rem);
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    background: var(--stamp);
+    color: #fff3e5;
+    font-family: var(--font-serif);
+    font-size: clamp(1.05rem, 1.7vw, 1.4rem);
+    letter-spacing: 0.025em;
+  }
+  .newspaper .eyebrow {
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid #9c8976;
+    color: #57443a;
+    font-size: 0.65rem;
+    letter-spacing: 0.09em;
+  }
+  .newspaper .title {
+    display: block;
+    overflow: visible;
+    font-size: clamp(1.65rem, 3.1vw, 2.7rem);
+    line-height: 0.99;
+    text-wrap: pretty;
+  }
+  .newspaper .text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: #57443a;
+  }
+  .newspaper .action {
+    align-self: flex-start;
+    padding-top: 0.35rem;
+    border-top: 2px solid var(--stamp);
+    color: var(--stamp);
   }
 </style>

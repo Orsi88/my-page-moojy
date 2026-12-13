@@ -1,8 +1,8 @@
 ---
-import { accessEncyclopedia, actionOf, isAccessGuide, libraryItems } from '../../../utils/library';
+import { accessEncyclopedia, actionOf, encyclopediaPosters, isAccessGuide, libraryItems } from '../../../utils/library';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { glossaryTitle } from '../../../data/glossary';
-import MiniCard from '../../../components/MiniCard.astro';
+import LibraryPoster from '../../../components/LibraryPoster.astro';
 import PageHeader from '../../../components/PageHeader.astro';
 import { HTML_LANG, langOf, langParams, link } from '../../../i18n';
 import { ui } from '../../../i18n/ui';
@@ -14,7 +14,7 @@ const t = ui(lang);
 // a versão de cada material no idioma (ou o original), em ordem alfabética
 const materials = await libraryItems(lang);
 const items = materials.filter(({ entry }) => !isAccessGuide(entry));
-const hasEncyclopedia = materials.some(({ entry }) => isAccessGuide(entry));
+const posters = encyclopediaPosters(lang, materials.some(({ entry }) => isAccessGuide(entry)));
 const encyclopedia = accessEncyclopedia.copy[lang];
 
 // agrupa por categoria, em ordem alfabética
@@ -42,20 +42,15 @@ const slug = (s: string) =>
 
     <p><a href={link(lang, "/library/dicionario/")}>{glossaryTitle[lang]}</a></p>
 
-    {hasEncyclopedia && (
+
       <section class="encyclopedias" aria-labelledby="encyclopedias">
         <h2 id="encyclopedias">{encyclopedia.section}</h2>
-        <MiniCard
-          href={link(lang, accessEncyclopedia.path)}
-          eyebrow={encyclopedia.kind}
-          title={accessEncyclopedia.title}
-          text={encyclopedia.description}
-          action={encyclopedia.action}
-        />
+        <div class="posters">
+          {posters.map((poster) => <LibraryPoster {...poster} />)}
+        </div>
       </section>
-    )}
 
-    {groups.length ? (
+    {groups.length > 0 && (
       <div class="groups">
         {groups.map((g) => (
           <section class="group" aria-labelledby={`cat-${slug(g.category)}`}>
@@ -120,21 +115,21 @@ const slug = (s: string) =>
           </section>
         ))}
       </div>
-    ) : !hasEncyclopedia && (
-      <div class="empty">
-        <p class="empty-title">{t.library.emptyTitle}</p>
-        <p>{t.library.emptyText}</p>
-      </div>
+
     )}
   </div>
 </BaseLayout>
 
 <style>
   .encyclopedias {
-    max-width: 28rem;
     margin-block: 3rem 5rem;
   }
 
+  .posters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+  }
   .groups {
     display: grid;
     gap: clamp(3rem, 7vw, 4.5rem);
@@ -236,20 +231,6 @@ const slug = (s: string) =>
   }
   a.item:hover .action svg {
     transform: translate(2px, -2px);
-  }
-
-  .empty {
-    padding-block: clamp(3rem, 8vw, 5rem) clamp(5rem, 12vw, 8rem);
-    color: var(--text-muted);
-  }
-  .empty-title {
-    margin: 0 0 0.5rem;
-    font-family: var(--font-serif);
-    font-size: 1.8rem;
-    color: var(--text);
-  }
-  .empty p {
-    margin-top: 0;
   }
 
   @media (max-width: 700px) {
