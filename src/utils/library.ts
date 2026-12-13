@@ -34,8 +34,8 @@ export const accessEncyclopedia = {
   path: '/library/desvendando-controle-de-acesso/',
   copy: {
     en: { section: 'Encyclopedias', kind: 'Encyclopedia', action: 'Open encyclopedia', description: 'Authentication and authorization, from concepts to testing.' },
-    'pt-br': { section: 'Enciclop?dias', kind: 'Enciclop?dia', action: 'Abrir enciclop?dia', description: 'Autentica??o e autoriza??o, dos conceitos ? pr?tica de testes.' },
-    es: { section: 'Enciclopedias', kind: 'Enciclopedia', action: 'Abrir enciclopedia', description: 'Autenticaci?n y autorizaci?n, de los conceptos a las pruebas.' },
+    'pt-br': { section: 'Enciclopédias', kind: 'Enciclopédia', action: 'Abrir enciclopédia', description: 'Autenticação e autorização, dos conceitos à prática de testes.' },
+    es: { section: 'Enciclopedias', kind: 'Enciclopedia', action: 'Abrir enciclopedia', description: 'Autenticación y autorización, de los conceptos a las pruebas.' },
   },
 };
 

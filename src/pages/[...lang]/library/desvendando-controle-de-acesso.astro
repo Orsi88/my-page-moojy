@@ -24,7 +24,7 @@ const steps = {
 
 <BaseLayout title={title} description={description}>
   <div class="container encyclopedia">
-    <p><a href={link(lang, '/library/')}>? {t.title}</a></p>
+    <p><a href={link(lang, '/library/')}>&larr; {t.title}</a></p>
     <PageHeader eyebrow={kind} title={title} intro={description} />
     {tracks.map((track) => (
       <section class="track">
