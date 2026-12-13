@@ -3,6 +3,7 @@
 // <figure class="moki-block"> com o tipo em data-moki. Os tipos ainda sem desenho mostram um
 // aviso em vez do código cru; as próximas fases trocam o aviso pelo desenho.
 import { renderBlock } from '@mooju/moki-render/blocks';
+import { errorsOf, validateLabBlock } from '@mooju/moki-render/lab';
 import katex from 'katex';
 import { defineMdastPlugin, markdownToHtml } from 'satteri';
 import { chartHtml } from './chart-svg';
@@ -44,7 +45,28 @@ const block = (lang: MokiBlock, source: string, t: Texts) => {
     // Os cartões do Moki (md-blocks.mjs, pelo pacote); sem nada válido, fica o código, como no Moki.
     return renderBlock(lang, source, inline) ?? `<pre><code>${escape(source)}</code></pre>`;
   }
+  if (lang === 'lab') return labHtml(source, t);
   return figure(lang, `<p class="moki-block__pending">${t.pending(lang)}</p>`);
+};
+
+// Laboratório: um modelo, ou o mesmo cenário em variantes (uma por metodologia), vai inteiro para a página e
+// MokiLab.astro monta o laboratório do Moki. Um modelo inválido falha aqui, no build, com o motivo.
+const labHtml = (source: string, t: Texts) => {
+  let input: unknown;
+  try {
+    input = JSON.parse(source);
+  } catch (e) {
+    return figure('lab', `<p class="moki-block__error">${t.labError} ${escape((e as Error).message)}</p>`);
+  }
+  const { title, start, variants, issues } = validateLabBlock(input);
+  const [first] = errorsOf(issues);
+  if (first) return figure('lab', `<p class="moki-block__error">${t.labError} ${escape(`${first.path}: ${first.message}`)}</p>`);
+  const json = JSON.stringify({ start, variants }).replace(/</g, '\\u003c');
+  return (
+    `<figure class="moki-block moki-lab" data-moki="lab" aria-label="${escape(title)}">` +
+    `<script type="application/json">${json}</script>` +
+    `<noscript><p class="moki-block__pending">${t.lab.noscript}</p></noscript></figure>`
+  );
 };
 
 // Fórmula com erro: o KaTeX mostra o texto original em vermelho, sem quebrar o build.

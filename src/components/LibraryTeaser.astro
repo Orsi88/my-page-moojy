@@ -32,13 +32,13 @@ const items = await libraryItems(lang);
     >
       {(v: Version<LibraryItem>, clone: boolean) => {
         const i = v.entry;
-        const action = actionOf(i.data, lang);
+        const action = actionOf(v, lang);
         return (
           <MiniCard
             href={action?.href}
             external={action?.external}
             download={action?.download}
-            icon={action?.download ? 'download' : 'external'}
+            icon={action?.download ? 'download' : action?.external ? 'external' : 'arrow'}
             eyebrow={i.data.category}
             title={i.data.title}
             text={i.data.description}

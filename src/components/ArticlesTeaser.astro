@@ -77,10 +77,6 @@ const isArticle = (i: Item): i is Version<Article> => !('placeholder' in i);
     font-style: italic;
     color: var(--text-muted);
   }
-  /* cards de artigo mais largos: menos cards na tela, menos repetição na volta infinita */
-  .teaser :global(.carousel.sm) {
-    --card-w: clamp(18rem, 50vw, 34rem);
-  }
   .teaser {
     padding-bottom: clamp(4rem, 9vw, 6rem);
   }

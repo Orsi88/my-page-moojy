@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { langOf, langParams, link } from '../../../i18n';
+import { glossary, glossaryTitle } from '../../../data/glossary';
+
+export const getStaticPaths = langParams;
+const lang = langOf(Astro.currentLocale);
+const labels = {
+  en: { back: 'Library', notice: 'Entries are currently available in Brazilian Portuguese.', search: 'Search the dictionary', empty: 'No matching terms.', source: 'Source' },
+  'pt-br': { back: 'Biblioteca', notice: 'Consulte siglas e termos usados nos guias.', search: 'Buscar por termo, sigla ou assunto', empty: 'Nenhum termo encontrado.', source: 'Fonte' },
+  es: { back: 'Biblioteca', notice: 'Las entradas están disponibles en portugués de Brasil.', search: 'Buscar en el diccionario', empty: 'No se encontraron términos.', source: 'Fuente' },
+}[lang];
+---
+
+<BaseLayout title={glossaryTitle[lang]} description={labels.notice}>
+  <div class="container glossary">
+    <a href={link(lang, '/library/')}>{labels.back}</a>
+    <PageHeader title={glossaryTitle[lang]} intro={labels.notice} eyebrow={labels.back} />
+    <div class="search">
+      <label for="glossary-search">{labels.search}</label>
+      <input id="glossary-search" type="search" />
+    </div>
+    <p data-glossary-empty role="status" hidden>{labels.empty}</p>
+    <div lang="pt-BR">
+      {glossary.map(({ category, terms }) => (
+        <section data-glossary-group>
+          <h2>{category}</h2>
+          {terms.map(({ id, term, aliases, name, definition, example, source }) => (
+            <article id={id} data-glossary-entry data-search={[category, term, name, ...aliases, definition, example].join(' ')}>
+              <h3>{term}</h3>
+              <p><strong>{name}</strong></p>
+              <p>{definition}</p>
+              <p><strong>Exemplo.</strong> {example}</p>
+              <a href={source}>{labels.source}</a>
+            </article>
+          ))}
+        </section>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const search = document.querySelector<HTMLInputElement>('#glossary-search');
+  const empty = document.querySelector<HTMLElement>('[data-glossary-empty]');
+  if (search && empty) {
+    const normalize = (value: string) => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-glossary-group]')].map((group) => ({
+      group,
+      entries: [...group.querySelectorAll<HTMLElement>('[data-glossary-entry]')].map((entry) => ({
+        entry, text: normalize(entry.dataset.search ?? ''),
+      })),
+    }));
+    search.addEventListener('input', () => {
+      const words = normalize(search.value.trim()).split(/\s+/);
+      for (const { group, entries } of groups) {
+        for (const { entry, text } of entries) entry.hidden = !words.every((word) => text.includes(word));
+        group.hidden = entries.every(({ entry }) => entry.hidden);
+      }
+      empty.hidden = groups.some(({ group }) => !group.hidden);
+    });
+  }
+</script>
+
+<style>
+  .glossary { padding-block: 2rem 5rem; }
+  .search { margin-block: 2rem; display: grid; gap: 0.4rem; max-width: 32rem; }
+  input {
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.85rem;
+    width: 100%;
+  }
+  section { margin-top: 2.5rem; }
+  article { border-top: 1px solid var(--border); padding-block: 1rem; scroll-margin-top: 6rem; }
+  article:target { border-top-color: currentColor; }
+  article p { max-width: 65ch; margin-block: 0.5rem; }
+  a { color: inherit; }
+</style>

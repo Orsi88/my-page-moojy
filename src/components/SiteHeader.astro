@@ -1,5 +1,5 @@
 ---
-import { stripBase } from '../utils/url';
+import { stripBase, withBase } from '../utils/url';
 import ThemeToggle from './ThemeToggle.astro';
 import LangSelect from './LangSelect.astro';
 import { nav, site } from '../data/site';
@@ -20,6 +20,7 @@ const isCurrent = (href: string) =>
 <header class:list={['site-header', { 'over-hero': overHero }]}>
   <div class="container bar">
     <a class="brand" href={link(lang, '/')}>
+      <span class="logo" aria-hidden="true" style={`--logo: url(${withBase('/agua-viva.png')})`}></span>
       {site.name}
     </a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
@@ -79,6 +80,17 @@ const isCurrent = (href: string) =>
     font-size: 1.4rem;
     color: inherit;
     text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  /* A água-viva é uma máscara: pinta com a cor do texto, então funciona nos dois temas. */
+  .logo {
+    width: 1.9rem;
+    height: 1.9rem;
+    background: currentColor;
+    -webkit-mask: var(--logo) center / contain no-repeat;
+    mask: var(--logo) center / contain no-repeat;
   }
   nav,
   ul {

@@ -76,6 +76,8 @@ const en = {
     emptyText: 'The materials are being organized. Which, to be fair, is very on brand for a library.',
     downloadFile: (ext: string) => `Download ${ext}`,
     openLink: 'Open link',
+    readGuide: 'Read guide',
+    guideOnlyIn: (language: string) => `This guide is only available in ${language} for now.`,
     onlyIn: (language: string) => `In ${language}`,
   },
   blocks: {
@@ -84,6 +86,10 @@ const en = {
     chart: 'Chart',
     viewData: 'View data',
     video: 'Video',
+    labError: 'This lab could not be opened:',
+    lab: {
+      noscript: 'Turn on JavaScript to use this lab.',
+    },
   },
 };
 
@@ -162,6 +168,8 @@ const ptBR: UI = {
     emptyText: 'Os materiais estão sendo organizados. O que, convenhamos, é bem a cara de uma biblioteca.',
     downloadFile: (ext) => `Baixar ${ext}`,
     openLink: 'Abrir link',
+    readGuide: 'Ler guia',
+    guideOnlyIn: (language) => `Este guia por enquanto só está disponível em ${language}.`,
     onlyIn: (language) => `Em ${language}`,
   },
   blocks: {
@@ -170,6 +178,10 @@ const ptBR: UI = {
     chart: 'Gráfico',
     viewData: 'Ver dados',
     video: 'Vídeo',
+    labError: 'Não foi possível abrir este laboratório:',
+    lab: {
+      noscript: 'Ative o JavaScript para usar este laboratório.',
+    },
   },
 };
 
@@ -246,6 +258,8 @@ const es: UI = {
     emptyText: 'Los materiales se están organizando. Lo cual, siendo justos, es muy típico de una biblioteca.',
     downloadFile: (ext) => `Descargar ${ext}`,
     openLink: 'Abrir enlace',
+    readGuide: 'Leer guía',
+    guideOnlyIn: (language) => `Por ahora esta guía solo está disponible en ${language}.`,
     onlyIn: (language) => `En ${language}`,
   },
   blocks: {
@@ -254,6 +268,10 @@ const es: UI = {
     chart: 'Gráfico',
     viewData: 'Ver datos',
     video: 'Video',
+    labError: 'No se pudo abrir este laboratorio:',
+    lab: {
+      noscript: 'Activa JavaScript para usar este laboratorio.',
+    },
   },
 };
 

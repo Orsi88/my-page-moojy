@@ -8,6 +8,7 @@ import '../styles/global.css';
 import 'katex/dist/katex.min.css';
 import '../styles/moki-blocks.css';
 import MokiMermaid from '../components/MokiMermaid.astro';
+import MokiLab from '../components/MokiLab.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { site } from '../data/site';
@@ -93,6 +94,7 @@ const prefixed = LOCALES.filter((l) => l !== DEFAULT_LANG);
     </main>
     <SiteFooter />
     <MokiMermaid />
+    <MokiLab />
   </body>
 </html>
 

@@ -1,0 +1,29 @@
+---
+// Laboratórios dos textos (```lab, src/markdown/moki-blocks.ts): o laboratório do Moki
+// (@mooju/moki-render/lab-ui), com grafo, matriz, inspetor, seletores de nível e de metodologia, a camada
+// em tela cheia para criar e apagar pessoas, documentos e relações. As mudanças ficam só na
+// memória da página. React e o grafo só são baixados quando um laboratório chega perto da tela.
+import '../styles/moki-lab.css';
+---
+
+<script>
+  import type { LabVariant } from '@mooju/moki-render/lab';
+
+  const mount = async (fig: HTMLElement) => {
+    const [{ createElement }, { createRoot }, { LabCard, memoryStore }] = await Promise.all([
+      import('react'), import('react-dom/client'), import('@mooju/moki-render/lab-ui'),
+    ]);
+    const { variants, start } = JSON.parse(fig.querySelector('script')!.textContent!) as { variants: LabVariant[]; start?: string };
+    const host = document.createElement('div');
+    fig.append(host);
+    const sources = variants.map((v) => ({ id: v.id, label: v.label, level: v.level, store: memoryStore(v.model) }));
+    createRoot(host).render(createElement(LabCard, { sources, start }));
+  };
+
+  const watch = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    watch.unobserve(e.target);
+    void mount(e.target as HTMLElement);
+  }), { rootMargin: '600px' });
+  document.querySelectorAll<HTMLElement>('figure.moki-lab').forEach((f) => watch.observe(f));
+</script>

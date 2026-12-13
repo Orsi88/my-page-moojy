@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GlossaryDialog from '../../../components/GlossaryDialog.astro';
+import LongRead from '../../../components/LongRead.astro';
+import { readingTime, type Version } from '../../../utils/articles';
+import { isGuide, libraryItems, type LibraryItem } from '../../../utils/library';
+import { DEFAULT_LANG, LOCALES, HTML_LANG, langOf, link } from '../../../i18n';
+import { languageName, ui } from '../../../i18n/ui';
+
+// Uma página por guia da biblioteca em cada idioma: a tradução, ou o original com um aviso.
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LOCALES) {
+    const guides = (await libraryItems(lang)).filter((v) => isGuide(v.entry));
+    paths.push(...guides.map((guide) => ({ params: { lang: lang === DEFAULT_LANG ? undefined : lang, slug: guide.slug }, props: { guide } })));
+  }
+  return paths;
+}
+
+interface Props {
+  guide: Version<LibraryItem>;
+}
+const { entry, lang: written, fallback } = Astro.props.guide;
+const lang = langOf(Astro.currentLocale);
+const t = ui(lang).library;
+const { Content, headings } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.description}>
+  <LongRead
+    back={{ href: link(lang, '/library/'), label: t.title, title: t.title }}
+    eyebrow={[entry.data.category, entry.data.track].filter(Boolean).join(' / ')}
+    date={entry.data.date}
+    minutes={readingTime(entry)}
+    title={entry.data.title}
+    lead={entry.data.description}
+    textLang={written === lang ? undefined : HTML_LANG[written]}
+    notice={fallback ? t.guideOnlyIn(languageName(written, lang)) : undefined}
+    headings={headings}
+  >
+    <Content />
+  </LongRead>
+  {entry.data.track && <GlossaryDialog href={link(lang, "/library/dicionario/")} lang={lang} />}
+</BaseLayout>

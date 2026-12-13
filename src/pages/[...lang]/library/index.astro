@@ -1,8 +1,9 @@
 ---
 import { actionOf, libraryItems } from '../../../utils/library';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { glossaryTitle } from '../../../data/glossary';
 import PageHeader from '../../../components/PageHeader.astro';
-import { HTML_LANG, langOf, langParams } from '../../../i18n';
+import { HTML_LANG, langOf, langParams, link } from '../../../i18n';
 import { ui } from '../../../i18n/ui';
 
 export const getStaticPaths = langParams;
@@ -17,6 +18,12 @@ const groups = [...new Set(items.map((v) => v.entry.data.category))]
   .sort((a, b) => a.localeCompare(b, lang))
   .map((category) => ({ category, items: items.filter((v) => v.entry.data.category === category) }));
 
+const trackSteps = {
+  en: { concepts: 'Concepts', tests: 'Testing' },
+  'pt-br': { concepts: 'Conceitos', tests: 'Testes' },
+  es: { concepts: 'Conceptos', tests: 'Pruebas' },
+}[lang];
+
 const slug = (s: string) =>
   s
     .normalize('NFD')
@@ -29,6 +36,8 @@ const slug = (s: string) =>
   <div class="container">
     <PageHeader eyebrow={t.library.title} title={t.library.heading} intro={t.library.intro} />
 
+    <p><a href={link(lang, "/library/dicionario/")}>{glossaryTitle[lang]}</a></p>
+
     {groups.length ? (
       <div class="groups">
         {groups.map((g) => (
@@ -37,12 +46,20 @@ const slug = (s: string) =>
               {g.category}
               <span class="count">{g.items.length}</span>
             </h2>
-            <ul>
-              {g.items.map(({ entry: i, lang: written }) => {
-                const action = actionOf(i.data, lang);
+            {[...new Set(g.items.map((v) => v.entry.data.track))].sort().map((track) => (
+              <div class="track">
+                {track && <h3>{track}</h3>}
+                <ul>
+                  {g.items
+                    .filter((v) => v.entry.data.track === track)
+                    .sort((a, b) => (a.entry.data.trackStep ?? '').localeCompare(b.entry.data.trackStep ?? ''))
+                    .map((v) => {
+                const { entry: i, lang: written } = v;
+                const action = actionOf(v, lang);
                 const inner = (
                   <>
                     <span class="body" lang={written === lang ? undefined : HTML_LANG[written]}>
+                      {i.data.trackStep && <span class="step">{trackSteps[i.data.trackStep]}</span>}
                       <span class="title">{i.data.title}</span>
                       <span class="description">{i.data.description}</span>
                     </span>
@@ -52,8 +69,10 @@ const slug = (s: string) =>
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                           {action.download ? (
                             <path d="M12 4v12M6 11l6 6 6-6M5 20h14" />
-                          ) : (
+                          ) : action.external ? (
                             <path d="M7 17 17 7M8 7h9v9" />
+                          ) : (
+                            <path d="M5 12h14M13 6l6 6-6 6" />
                           )}
                         </svg>
                       )}
@@ -78,7 +97,9 @@ const slug = (s: string) =>
                   </li>
                 );
               })}
-            </ul>
+                </ul>
+              </div>
+            ))}
           </section>
         ))}
       </div>
@@ -108,6 +129,19 @@ const slug = (s: string) =>
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--text-muted);
+  }
+  .track + .track {
+    margin-top: 2rem;
+  }
+  .track h3 {
+    margin: 0 0 0.65rem;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 1.7rem;
+  }
+  .step {
+    color: var(--text-muted);
+    font-size: 0.8rem;
   }
   .count {
     font-variant-numeric: tabular-nums;

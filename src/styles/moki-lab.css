@@ -1,0 +1,56 @@
+/* O laboratório do Moki (@mooju/moki-render/lab-ui) usa as cores e algumas classes do app.
+   Aqui elas saem dos tokens do site, só dentro do laboratório (o cartão e a camada em tela cheia). */
+.lab-card,
+.lab-editor {
+  --muted: var(--text-muted);
+  --bg-2: color-mix(in srgb, var(--text) 5%, var(--bg));
+  --bg-3: color-mix(in srgb, var(--text) 10%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-text: var(--bg);
+  --warn: #c46a2f;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--text);
+}
+
+/* Canvas de laboratório: um tom abaixo da página e pontilhado visível nos dois temas.
+   :root dá peso maior que o lab.css do pacote, que carrega depois. */
+:root .lab-card, :root .lab-editor {
+  --lab-canvas: color-mix(in srgb, var(--text) 4%, var(--bg));
+  --lab-panel: color-mix(in srgb, var(--text) 7%, var(--bg));
+  --lab-dot: color-mix(in srgb, var(--text) 30%, transparent);
+}
+
+.lab-card .small, .lab-editor .small { font-size: 0.86em; }
+.lab-card .muted, .lab-editor .muted { color: var(--muted); }
+.lab-card .warn-text, .lab-editor .warn-text { color: var(--warn); }
+
+.lab-card .btn, .lab-editor .btn {
+  display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+  padding: 7px 14px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-text); cursor: pointer; font: inherit; font-weight: 500; white-space: nowrap;
+}
+.lab-card .btn:disabled, .lab-editor .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.lab-card .btn-ghost, .lab-editor .btn-ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.lab-card .btn-ghost:hover, .lab-editor .btn-ghost:hover { background: var(--bg-3); }
+.lab-card .btn-sm, .lab-editor .btn-sm { padding: 4px 10px; font-size: 0.85em; }
+.lab-card .icon-btn, .lab-editor .icon-btn {
+  display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); cursor: pointer; font: inherit;
+}
+.lab-card .icon-btn:hover:not(:disabled), .lab-editor .icon-btn:hover:not(:disabled),
+.lab-card .icon-btn.on, .lab-editor .icon-btn.on { background: var(--bg-3); color: var(--text); }
+.lab-card .icon-btn:disabled, .lab-editor .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.lab-editor input, .lab-editor select, .lab-card select {
+  font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 3px 6px;
+}
+.lab-card :focus-visible, .lab-editor :focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+/* O site limita svg a 100% da largura; as linhas do grafo ficam num svg de tamanho zero que transborda. */
+.lab-card svg, .lab-editor svg { max-width: none; }
+
+/* Os espaços e o texto justificado dos artigos não entram no laboratório; o cartão já tem moldura. */
+.lab-card :is(p, ul, ol, li, h3, h4), .lab-editor :is(p, ul, ol, li, h3, h4) { margin-top: 0; margin-bottom: 4px; text-align: left; line-height: 1.4; }
+figure.moki-lab { margin: 1.5rem 0; padding: 0; border: 0; background: none; overflow: visible; }

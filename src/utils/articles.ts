@@ -42,7 +42,7 @@ export async function publishedArticles(lang: Lang) {
 }
 
 /** Minutos de leitura, a ~200 palavras por minuto. */
-export function readingTime(article: Article) {
-  const words = (article.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+export function readingTime(text: { body?: string }) {
+  const words = (text.body ?? '').trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / 200));
 }

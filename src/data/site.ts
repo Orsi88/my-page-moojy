@@ -24,12 +24,12 @@ export const site = {
       'pt-br': 'Página pessoal, levemente opinativa',
       es: 'Página personal, ligeramente opinada',
     } as Text,
-    heading: { en: 'You made it.', 'pt-br': 'Você chegou.', es: 'Llegaste.' } as Text,
+    heading: { en: 'On the back of a napkin', 'pt-br': 'No papel de pão', es: 'En una servilleta' } as Text,
     // aparece em itálico, logo depois do título
     headingAccent: {
-      en: 'The link worked.',
-      'pt-br': 'O link funcionou.',
-      es: 'El enlace funcionó.',
+      en: 'it seemed like a good idea.',
+      'pt-br': 'parecia uma boa ideia.',
+      es: 'parecía una buena idea.',
     } as Text,
     text: {
       en: 'Open source projects, unsolicited opinions and a few resources that might save you an afternoon. All thoroughly tested in production.',

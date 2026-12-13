@@ -8,7 +8,8 @@ title: Nome do material
 description: Para que serve, em uma frase.
 lang: pt-br # idioma deste arquivo: en, pt-br ou es
 category: Templates # materiais com a mesma categoria aparecem juntos
-# Escolha UM dos dois (ou nenhum, e ele aparece como "Em breve"):
+# Escolha UM dos dois, ou nenhum: sem os dois, o texto abaixo do --- vira um guia com página
+# própria (/library/<nome-do-arquivo>/); sem os dois e sem texto, aparece como "Em breve".
 # file: /library/meu-arquivo.pdf      ← arquivo guardado em public/library/
 # url: https://link-externo.com       ← link para fora (Notion, Google Drive, GitHub...)
 draft: true # true = escondido · false = aparece no site

@@ -1,0 +1,128 @@
+---
+import { glossaryEntries } from '../data/glossary';
+import type { Lang } from '../i18n';
+
+const { href, lang } = Astro.props as { href: string; lang: Lang };
+const labels = {
+  en: { close: 'Close', full: 'Open dictionary entry' },
+  'pt-br': { close: 'Fechar', full: 'Abrir no dicionário' },
+  es: { close: 'Cerrar', full: 'Abrir en el diccionario' },
+}[lang];
+---
+
+<dialog data-glossary-dialog data-entries={JSON.stringify(glossaryEntries)} data-href={href} aria-labelledby="glossary-term">
+  <div class="definition">
+    <form method="dialog">
+      <button autofocus aria-label={labels.close} title={labels.close}>
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+    </form>
+    <div lang="pt-BR">
+      <h2 id="glossary-term"></h2>
+      <p data-name></p>
+      <p data-definition></p>
+      <p><strong>Exemplo.</strong> <span data-example></span></p>
+    </div>
+    <a data-full>{labels.full}</a>
+  </div>
+</dialog>
+
+<script>
+  type Entry = (typeof import('../data/glossary').glossaryEntries)[number];
+  const dialog = document.querySelector<HTMLDialogElement>('[data-glossary-dialog]');
+  const prose = document.querySelector('.article .prose');
+  if (dialog && prose) {
+    const entries: Entry[] = JSON.parse(dialog.dataset.entries ?? '[]');
+    const terms = new Map<string, Entry>();
+    for (const entry of entries) {
+      for (const spelling of [entry.term, ...entry.aliases]) terms.set(spelling.toLowerCase(), entry);
+    }
+    const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const alternatives = [...terms.keys()].sort((a, b) => b.length - a.length).map(escapeRegex);
+    const pattern = new RegExp('(?<![\\p{L}\\p{N}_])(?:' + alternatives.join('|') + ')(?![\\p{L}\\p{N}_])', 'giu');
+    const seen = new Set<string>();
+    const walker = document.createTreeWalker(prose, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => {
+        const parent = node.parentElement;
+        return parent?.closest('h2,h3,h4,p,li,td,th') && !parent.closest('a,button,pre,code,figure,.katex,script,style')
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      },
+    });
+    const nodes: Node[] = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+    let trigger: HTMLAnchorElement | undefined;
+    for (const node of nodes) {
+      const text = node.textContent ?? '';
+      const fragment = document.createDocumentFragment();
+      let offset = 0;
+      for (const match of text.matchAll(pattern)) {
+        const entry = terms.get(match[0].toLowerCase());
+        if (!entry || seen.has(entry.id)) continue;
+        seen.add(entry.id);
+        const at = match.index ?? 0;
+        fragment.append(text.slice(offset, at));
+        const anchor = document.createElement('a');
+        anchor.href = dialog.dataset.href + '#' + entry.id;
+        anchor.className = 'glossary-term';
+        anchor.textContent = match[0];
+        anchor.setAttribute('aria-haspopup', 'dialog');
+        anchor.addEventListener('click', (event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
+          event.preventDefault();
+          trigger = anchor;
+          for (const [selector, value] of [
+            ['#glossary-term', entry.term], ['[data-name]', entry.name],
+            ['[data-definition]', entry.definition], ['[data-example]', entry.example],
+          ]) {
+            dialog.querySelector(selector)!.textContent = value;
+          }
+          dialog.querySelector<HTMLAnchorElement>('[data-full]')!.href = anchor.href;
+          dialog.showModal();
+        });
+        fragment.append(anchor);
+        offset = at + match[0].length;
+      }
+      if (offset) {
+        fragment.append(text.slice(offset));
+        node.parentNode?.replaceChild(fragment, node);
+      }
+    }
+    dialog.addEventListener('close', () => trigger?.focus());
+  }
+</script>
+
+<style>
+  dialog {
+    width: min(34rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(1rem, 4vw, 2rem);
+    color: var(--text);
+    background: var(--surface, Canvas);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 65%); }
+  .definition { line-height: 1.6; }
+  form { display: flex; justify-content: end; }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    cursor: pointer;
+  }
+  h2 { margin: 0; }
+  [data-name] { font-weight: 600; }
+  a { color: inherit; }
+  :global(.prose .glossary-term) {
+    text-decoration-style: dotted;
+    text-underline-offset: 0.2em;
+  }
+</style>
