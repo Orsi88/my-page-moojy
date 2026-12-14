@@ -3,6 +3,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { controleDeAcesso, type Capitulo, type Colecao, type Volume } from '../data/colecao';
 import { anatomiaDosComponentes } from '../data/colecao-componentes';
+import { porDentroDosRequisitos } from '../data/colecao-requisitos';
 import { withBase } from './url';
 
 export type { Colecao };
@@ -10,7 +11,7 @@ export type Entry = CollectionEntry<'capitulos'>;
 export type Estado = 'publicado' | 'desenvolvimento' | 'planejado';
 export type Item = Capitulo & { colecao: Colecao; volume: Volume; parte: string; entry?: Entry; estado: Estado; href?: string; rotulo: string };
 
-export const colecoes: Colecao[] = [controleDeAcesso, anatomiaDosComponentes];
+export const colecoes: Colecao[] = [controleDeAcesso, porDentroDosRequisitos, anatomiaDosComponentes];
 export const colecaoOf = (slug: string) => {
   const c = colecoes.find((x) => x.slug === slug);
   if (!c) throw new Error(`enciclopédia "${slug}" não existe em src/utils/colecao.ts`);

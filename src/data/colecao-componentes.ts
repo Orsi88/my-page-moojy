@@ -1,19 +1,7 @@
 // Sumário de "Anatomia dos componentes" (edite aqui). Cada parte lista [título, ementa] dos capítulos;
 // o número de cada capítulo é a posição dele no volume, então inserir um capítulo renumera os seguintes.
 // O estado vem de src/content/colecao/anatomia-dos-componentes/: sem arquivo, planejado.
-import type { Colecao, Parte, Volume } from './colecao';
-
-type Rascunho = [numero: string, titulo: string, capitulos: [titulo: string, ementa: string][]];
-
-const volume = (id: Volume['id'], numero: string, titulo: string, descricao: string, partes: Rascunho[]): Volume => {
-  let n = 0;
-  const ps: Parte[] = partes.map(([pn, pt, caps]) => ({
-    numero: pn,
-    titulo: pt,
-    capitulos: caps.map(([t, ementa]) => ({ numero: ++n, titulo: t, ementa })),
-  }));
-  return { id, numero, titulo, descricao, partes: ps };
-};
+import { volume, type Colecao } from './colecao';
 
 const v1 = volume('v1', 'I', 'Fundamentos e catálogo de componentes',
   'Quando usar cada componente, quais decisões precisam ser tomadas e que comportamento esperar. Um capítulo por componente: uso habitual, alternativas, estados, diferenças entre bibliotecas, interação e acessibilidade, segurança e privacidade quando pertinentes, dependências, documentação e validação prática.', [

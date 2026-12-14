@@ -5,6 +5,19 @@ export type Parte = { numero: string; titulo: string; capitulos: Capitulo[] };
 export type Volume = { id: 'v1' | 'v2' | 'v3'; numero: string; titulo: string; descricao: string; partes: Parte[] };
 export type Colecao = { slug: string; titulo: string; subtitulo: string; tema: string; proposito: string; comoLer: string[]; volumes: Volume[] };
 
+type Rascunho = [numero: string, titulo: string, capitulos: [titulo: string, ementa: string][]];
+
+/** Monta um volume a partir de [parte, título, [título, ementa][]]; o número do capítulo é a posição no volume. */
+export const volume = (id: Volume['id'], numero: string, titulo: string, descricao: string, partes: Rascunho[]): Volume => {
+  let n = 0;
+  const ps: Parte[] = partes.map(([pn, pt, caps]) => ({
+    numero: pn,
+    titulo: pt,
+    capitulos: caps.map(([t, ementa]) => ({ numero: ++n, titulo: t, ementa })),
+  }));
+  return { id, numero, titulo, descricao, partes: ps };
+};
+
 const volumes: Volume[] = [
   {
     "id": "v1",

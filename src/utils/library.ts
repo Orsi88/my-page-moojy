@@ -69,7 +69,7 @@ const upcoming: Record<Lang, [string, string, string][]> = {
 };
 
 // Enciclopédias da série que já têm sumário publicado, pelo tema do pôster.
-const open: Record<string, string> = { components: '/pt-br/colecao/anatomia-dos-componentes/' };
+const open: Record<string, string> = { requirements: '/pt-br/colecao/por-dentro-dos-requisitos/', components: '/pt-br/colecao/anatomia-dos-componentes/' };
 
 export function encyclopediaPosters(lang: Lang) {
   const copy = accessEncyclopedia.copy[lang];

@@ -134,7 +134,7 @@ flowchart LR
 | O quê | Onde |
 |---|---|
 | Lista das enciclopédias | `src/utils/colecao.ts` (`colecoes`) |
-| Sumário completo (volumes, partes, capítulos, ementas) | `src/data/colecao.ts` (controle de acesso), `src/data/colecao-componentes.ts` (componentes); uma enciclopédia nova ganha o seu arquivo |
+| Sumário completo (volumes, partes, capítulos, ementas) | `src/data/colecao.ts` (controle de acesso), `src/data/colecao-componentes.ts` (componentes), `src/data/colecao-requisitos.ts` (requisitos); uma enciclopédia nova ganha o seu arquivo |
 | Capítulo | `src/content/colecao/<enciclopédia>/v1/33-rbac.md` |
 | Bibliografia | `src/content/referencias.yaml` |
 | Glossário | `src/data/glossary.ts` |
